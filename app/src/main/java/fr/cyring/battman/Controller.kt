@@ -82,10 +82,12 @@ class Controller(application: Application) : AndroidViewModel(application) {
     private var refreshJob: Job? = null
 
     fun init(context: Context, tongue: Array<Locale>) {
+        // Initialize the store of default rule expressions
+        RuleStore.init(context)
+        // Initialize the Battery monitoring
         batteryMonitor = BatteryMonitor(getApplication(), tongue)
-
+        // Create the first full Diagnostics Report
         buildData(context)
-
         // Reactive observer: automatically manages the foreground loop when CASE_FOCUS settings change
         viewModelScope.launch {
             snapshotFlow { autoRefresh[C.CASE_FOCUS] to refreshTime[C.CASE_FOCUS] }

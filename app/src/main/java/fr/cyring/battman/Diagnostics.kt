@@ -34,7 +34,8 @@ data class ReportRow(
     val store: AnnotatedString,
     val rule: String,
     val altId: Int? = null,
-    val edit: Boolean? = false
+    val edit: Boolean? = false,
+    val key: Int = 0
 ) {
     var value by mutableStateOf(store)
     var expr by mutableStateOf(rule)
@@ -111,7 +112,7 @@ object Diagnostics {
         val aiVLM = aiMonitor.buildComponent(context, AiCapability.AI_VLM_CAP)
         val aiSpeech = aiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
-        deepRow[C.LEVEL].expr = "${context.getString(R.string.level)} <= ${BatteryMonitor.batteryAlertThreshold}%"
+        /*TODO:deepRow[C.LEVEL].value*/
         deepRow[C.CYCLE].value = batteryMonitor.buildCycle(context, count)
         deepRow[C.STATUS].value = status
         deepRow[C.HEALTH].value = batteryMonitor.buildHealth(context, intent)
@@ -232,7 +233,11 @@ object Diagnostics {
         val aiVLM = aiMonitor.buildComponent(context, AiCapability.AI_VLM_CAP)
         val aiSpeech = aiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
-        fun row(labelId: Int, value: AnnotatedString, expr: String, altId: Int? = null, edit: Boolean? = null) = ReportRow(context.getString(labelId), value, expr, altId, edit)
+        fun row(labelId: Int, value: AnnotatedString, expr: String, altId: Int? = null, edit: Boolean? = null): ReportRow {
+            return ReportRow(context.getString(labelId), value, expr, altId, edit, labelId).apply {
+                this.expr = RuleStore.resolve(context, labelId, expr)
+            }
+        }
 
         deepRow = arrayOf(
             /* LEVEL    */  row(R.string.level, batteryMonitor.buildLevel(/*TODO:context*/), "${context.getString(R.string.level)} <= ${BatteryMonitor.batteryAlertThreshold}%", edit = true),

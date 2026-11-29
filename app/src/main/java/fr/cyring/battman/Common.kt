@@ -1,5 +1,6 @@
 package fr.cyring.battman
 
+import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import java.util.Locale
@@ -117,4 +118,48 @@ enum class AiCapability {
     AI_NLP_CAP,
     AI_VLM_CAP,
     AI_SPEECH_CAP
+}
+
+object RuleStore {
+    private const val PREFS_NAME = "BattMan.Rules"
+    private val cache = mutableMapOf<String, String>()
+    private var initialized = false
+
+    fun init(context: Context) {
+        if (initialized == false) {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).all.forEach { (key, value) ->
+                if (value is String) {
+                    cache[key] = value
+                }
+            }
+            initialized = true
+        }
+    }
+
+    private fun nameOf(context: Context, key: Int): String? =
+        if (key != 0) {
+            context.resources.getResourceEntryName(key)
+        } else
+            null
+
+    fun resolve(context: Context, key: Int, defaultExpr: String): String =
+        nameOf(context, key)?.let { cache[it] } ?: defaultExpr
+
+    fun save(context: Context, key: Int, expr: String): Boolean {
+        val name = nameOf(context, key)
+        if (name != null) {
+            cache[name] = expr
+            return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(name, expr).commit()
+        } else
+            return false
+    }
+
+    fun resetToDefault(context: Context, key: Int): Boolean {
+        val name = nameOf(context, key)
+        if (name != null) {
+            cache.remove(name)
+            return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().remove(name).commit()
+        } else
+            return false
+    }
 }

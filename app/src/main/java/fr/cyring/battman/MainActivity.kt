@@ -53,6 +53,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -617,11 +618,25 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                                         color = MaterialTheme.colorScheme.tertiary
                                     )
                                 } else {
+                                    val context = LocalContext.current
+
                                     InlineRuleEditor(
                                         modifier, row.expr, fontConfig.expressionStyle,
-                                        onSave = { output -> row.expr = output; indexForSelectedRow = null },
-                                        onErase = { row.expr = "" },
-                                        onCancel = { indexForSelectedRow = null }
+                                        onSave = {
+                                            output -> row.expr = output
+                                            if (RuleStore.save(context, row.key, row.expr)) {
+                                                indexForSelectedRow = null
+                                            }
+                                        },
+                                        onErase = {
+                                            row.expr = row.rule
+                                            if (RuleStore.resetToDefault(context, row.key)) {
+                                                indexForSelectedRow = null
+                                            }
+                                        },
+                                        onCancel = {
+                                            indexForSelectedRow = null
+                                        }
                                     )
                                 }
                             }
