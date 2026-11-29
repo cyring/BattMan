@@ -28,7 +28,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
@@ -65,17 +70,20 @@ import androidx.compose.ui.text.style.TextDecoration
 import fr.cyring.battman.CentralColor.AlertBattery
 import fr.cyring.battman.battery.BatteryEventReceiver
 import fr.cyring.battman.battery.BatteryMonitor
+import fr.cyring.battman.ui.IG
+import fr.cyring.battman.ui.appendInlineIcon
 import fr.cyring.battman.ui.buildSingleGlyphLabel
 import fr.cyring.battman.ui.buildCollapsibleLabel
 import fr.cyring.battman.ui.components.BasicDialog
 import fr.cyring.battman.ui.components.BatteryHeader
+import fr.cyring.battman.ui.components.InlineRuleEditor
 import fr.cyring.battman.ui.components.NavigationDrawer
 import fr.cyring.battman.ui.glyphVectorFor
+import fr.cyring.battman.ui.rememberInlineGlyphContent
 import fr.cyring.battman.ui.theme.BattManTheme
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import java.util.Locale
-import fr.cyring.battman.ui.*
 
 const val REPORT_LEFT: Int = 0
 const val REPORT_RIGHT: Int = 1
@@ -557,7 +565,9 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                                 }
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth().height(fontConfig.lineHeight * 1.75f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(fontConfig.lineHeight * 1.75f),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
@@ -589,22 +599,31 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                             }
 
                             if ((isSelected == true) && row.expr.isNotEmpty()) {
-                                Text(
-                                    text = row.expr,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(start = 24.dp)
-                                        .basicMarquee(
-                                            animationMode = MarqueeAnimationMode.Immediately,
-                                            iterations = Int.MAX_VALUE,
-                                            initialDelayMillis = 400
-                                        ),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Clip,
-                                    style = fontConfig.expressionStyle,
-                                    color = MaterialTheme.colorScheme.tertiary
-                                )
+                                if (row.edit == false) {
+                                    Text(
+                                        text = row.expr,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(start = 24.dp)
+                                            .basicMarquee(
+                                                animationMode = MarqueeAnimationMode.Immediately,
+                                                iterations = Int.MAX_VALUE,
+                                                initialDelayMillis = 400
+                                            ),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Clip,
+                                        style = fontConfig.expressionStyle,
+                                        color = MaterialTheme.colorScheme.tertiary
+                                    )
+                                } else {
+                                    InlineRuleEditor(
+                                        modifier, row.expr, fontConfig.expressionStyle,
+                                        onSave = { output -> row.expr = output; indexForSelectedRow = null },
+                                        onErase = { row.expr = "" },
+                                        onCancel = { indexForSelectedRow = null }
+                                    )
+                                }
                             }
                         }
                     }

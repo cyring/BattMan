@@ -143,6 +143,7 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
         }
     }
 
+    fun buildLevel(/*TODO:ctx: Context*/) = AnnotatedString("$batteryPercent%")
     fun buildCycle(ctx: Context, count: Int) = AnnotatedString(if (count < 0) ctx.getString(R.string.unavailable) else count.toString())
 
     fun buildStatus(ctx: Context) = AnnotatedString(ctx.getString(when (batteryTrendMask and BatteryTrendMask.MASK_CHARGE) {

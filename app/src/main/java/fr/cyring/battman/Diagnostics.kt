@@ -15,7 +15,7 @@ import fr.cyring.battman.ai.AiMonitor
 import fr.cyring.battman.airplane.AirplaneMonitor
 import fr.cyring.battman.audio.AudioMonitor
 import fr.cyring.battman.battery.BatteryMonitor
-import fr.cyring.battman.battery.BatteryMonitor.Companion.batteryPercent
+//TODO:import fr.cyring.battman.battery.BatteryMonitor.Companion.batteryPercent
 import fr.cyring.battman.battery.BatteryMonitor.Companion.predictionMs
 import fr.cyring.battman.battery.BatteryMonitor.Companion.timeRemainingMs
 import fr.cyring.battman.battery.BatteryMonitor.Companion.updateBatteryLevel
@@ -32,8 +32,9 @@ import kotlin.time.toKotlinDuration
 data class ReportRow(
     val label: String,
     val store: AnnotatedString,
-    var rule: String,
-    val altId: Int? = null
+    val rule: String,
+    val altId: Int? = null,
+    val edit: Boolean? = false
 ) {
     var value by mutableStateOf(store)
     var expr by mutableStateOf(rule)
@@ -231,11 +232,11 @@ object Diagnostics {
         val aiVLM = aiMonitor.buildComponent(context, AiCapability.AI_VLM_CAP)
         val aiSpeech = aiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
-        fun row(labelId: Int, value: AnnotatedString, expr: String) = ReportRow(context.getString(labelId), value, expr)
+        fun row(labelId: Int, value: AnnotatedString, expr: String, altId: Int? = null, edit: Boolean? = null) = ReportRow(context.getString(labelId), value, expr, altId, edit)
 
         deepRow = arrayOf(
-            /* LEVEL    */  row(R.string.level, AnnotatedString("$batteryPercent%"), "${context.getString(R.string.level)} <= ${BatteryMonitor.batteryAlertThreshold}%"),
-            /* CYCLE    */  row(R.string.cycle, batteryMonitor.buildCycle(context, count), ""),
+            /* LEVEL    */  row(R.string.level, batteryMonitor.buildLevel(/*TODO:context*/), "${context.getString(R.string.level)} <= ${BatteryMonitor.batteryAlertThreshold}%", edit = true),
+            /* CYCLE    */  row(R.string.cycle, batteryMonitor.buildCycle(context, count), "${context.getString(R.string.cycle)} > 9999", edit = false),
             /* STATUS   */  row(R.string.state, status, ""),
             /* HEALTH   */  row(R.string.health, batteryMonitor.buildHealth(context, intent), ""),
             /* TECH     */  row(R.string.technology, batteryMonitor.buildTechnology(extraTech), ""),
