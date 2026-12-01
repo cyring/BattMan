@@ -44,22 +44,31 @@ class BluetoothMonitor(private val context: Context) {
         }
     }
 
+    private var isRegistered: Boolean = false
+
     fun startListening() {
         updateBluetoothState()
-        val filter = IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)
-        ContextCompat.registerReceiver(
-            context,
-            bluetoothReceiver,
-            filter,
-            ContextCompat.RECEIVER_NOT_EXPORTED
-        )
+        if (isRegistered == false) {
+            val filter = IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)
+            ContextCompat.registerReceiver(
+                context,
+                bluetoothReceiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            isRegistered = true
+        }
     }
 
     fun stopListening() {
-        try {
-            context.unregisterReceiver(bluetoothReceiver)
-        } catch (_: Exception) {
-            // TODO
+        if (isRegistered == true) {
+            try {
+                context.unregisterReceiver(bluetoothReceiver)
+                isRegistered = false
+            } catch (_: Exception) {
+                isRegistered = false
+            }
+            updateBluetoothState()
         }
     }
 

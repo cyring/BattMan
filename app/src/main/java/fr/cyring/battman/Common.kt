@@ -45,7 +45,8 @@ object C {
     const val DEFAULT_AUTO_FOCUS = true
     const val DEFAULT_AUTO_AWAY = false
 
-    const val LEVEL: Int = 0
+    const val DEEP_ROW_HEAD: Int = 0
+    const val LEVEL: Int = DEEP_ROW_HEAD
     const val CYCLE: Int = LEVEL + 1
     const val STATUS: Int = CYCLE + 1
     const val HEALTH: Int = STATUS + 1
@@ -89,6 +90,7 @@ object C {
     const val AI_NLP: Int = AI_INPUT + 1
     const val AI_VLM: Int = AI_NLP + 1
     const val AI_VOICE: Int = AI_VLM + 1
+    const val DEEP_ROW_TAIL: Int = AI_VOICE + 1
 }
 
 fun SharedPreferences.getLongInBounds(key: String, min: Long, max: Long, default: Long): Long {
@@ -102,7 +104,11 @@ fun SharedPreferences.getIntInBounds(key: String, min: Int, max: Int, default: I
 }
 
 fun currentLocale(cfg: Configuration): Locale {
-    return cfg.locales[0] ?: Locale.getDefault()
+    return if (cfg.locales.isEmpty == false) {
+        cfg.locales[0]
+    } else {
+        Locale.getDefault()
+    }
 }
 
 enum class Net {

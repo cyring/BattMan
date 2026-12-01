@@ -28,21 +28,47 @@ class AirplaneMonitor(context: Context) {
         }
     }
 
+    private var isRegistered: Boolean = false
+
     fun startListening() {
         updateAirplaneModeState()
-        contentResolver.registerContentObserver(airplaneModeUri, false, observer)
+        if (isRegistered == false) {
+            try {
+                contentResolver.registerContentObserver(airplaneModeUri, false, observer)
+                isRegistered = true
+            } catch (_: SecurityException) {
+                isRegistered = false
+            } catch (_: IllegalStateException) {
+                isRegistered = false
+            }
+        }
     }
 
     fun stopListening() {
-        contentResolver.unregisterContentObserver(observer)
+        if (isRegistered == true) {
+            try {
+                contentResolver.unregisterContentObserver(observer)
+            } catch (_: SecurityException) {
+                // NOP
+            } catch (_: IllegalStateException) {
+                // NOP
+            }
+            isRegistered = false
+        }
     }
 
     private fun updateAirplaneModeState() {
-        isAirplaneModeEnabled = Settings.Global.getInt(
-            contentResolver,
-            Settings.Global.AIRPLANE_MODE_ON,
-            0
-        ) == 1
+        isAirplaneModeEnabled = try {
+            Settings.Global.getInt(
+                contentResolver,
+                Settings.Global.AIRPLANE_MODE_ON,
+                0
+            ) == 1
+        } catch (_: SecurityException) {
+            false
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun buildAirplaneStatus(context: Context): AnnotatedString {

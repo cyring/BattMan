@@ -15,7 +15,6 @@ import fr.cyring.battman.ai.AiMonitor
 import fr.cyring.battman.airplane.AirplaneMonitor
 import fr.cyring.battman.audio.AudioMonitor
 import fr.cyring.battman.battery.BatteryMonitor
-//TODO:import fr.cyring.battman.battery.BatteryMonitor.Companion.batteryPercent
 import fr.cyring.battman.battery.BatteryMonitor.Companion.predictionMs
 import fr.cyring.battman.battery.BatteryMonitor.Companion.timeRemainingMs
 import fr.cyring.battman.battery.BatteryMonitor.Companion.updateBatteryLevel
@@ -175,9 +174,13 @@ object Diagnostics {
 
         @Suppress("DEPRECATION")
         val intent = context.registerReceiver(null, filter)
-            ?: return listOf(
-                ReportRow(context.getString(R.string.unavailable), AnnotatedString(""), "")
-            )
+        if (intent == null) {
+            deepRow = Array(C.DEEP_ROW_TAIL) {
+                ReportRow("", AnnotatedString(""), "")
+            }
+            deepRow[C.DEEP_ROW_HEAD] = ReportRow(context.getString(R.string.unavailable), AnnotatedString(""), "")
+            return deepRow.toList()
+        }
 
         val batteryManager = context.getSystemService(
             Context.BATTERY_SERVICE

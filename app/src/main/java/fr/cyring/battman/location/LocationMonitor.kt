@@ -29,27 +29,41 @@ class LocationMonitor(private val context: Context) {
         }
     }
 
+    private var isRegistered: Boolean = false
+
     fun startListening() {
         updateGpsState()
-        val filter = IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION)
-        ContextCompat.registerReceiver(
-            context,
-            gpsReceiver,
-            filter,
-            ContextCompat.RECEIVER_NOT_EXPORTED
-        )
+        if (isRegistered == false) {
+            val filter = IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION)
+            ContextCompat.registerReceiver(
+                context,
+                gpsReceiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            isRegistered = true
+        }
     }
 
     fun stopListening() {
-        try {
-            context.unregisterReceiver(gpsReceiver)
-        } catch (_: Exception) {
-            // TODO
+        if (isRegistered == true) {
+            try {
+                context.unregisterReceiver(gpsReceiver)
+            } catch (_: Exception) {
+                // NOP
+            }
+            isRegistered = false
         }
     }
 
     private fun updateGpsState() {
-        isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+        isGpsEnabled = try {
+            locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) == true
+        } catch (_: SecurityException) {
+            false
+        } catch (_: IllegalArgumentException) {
+            false
+        }
     }
 
     fun buildLocationStatus(context: Context): AnnotatedString {

@@ -14,10 +14,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.GenAiException
+import com.google.mlkit.genai.imagedescription.ImageDescriber
 import com.google.mlkit.genai.imagedescription.ImageDescription
 import com.google.mlkit.genai.imagedescription.ImageDescriberOptions
 import com.google.mlkit.genai.prompt.Generation
 import com.google.mlkit.genai.summarization.Summarization
+import com.google.mlkit.genai.summarization.Summarizer
 import com.google.mlkit.genai.summarization.SummarizerOptions
 import fr.cyring.battman.AiCapability
 import fr.cyring.battman.AiCapability.*
@@ -122,9 +124,10 @@ class AiMonitor(context: Context) {
             .setOutputType(SummarizerOptions.OutputType.ONE_BULLET)
             .setLanguage(SummarizerOptions.Language.ENGLISH)
             .build()
-        val client = Summarization.getClient(options)
+        var client: Summarizer? = null
 
         return try {
+            client = Summarization.getClient(options)
             val status: Int = client.checkFeatureStatus().await()
             AiCapabilityStatus(state = mapFeatureStatus(status), errorCode = null)
         } catch (e: GenAiException) {
@@ -132,19 +135,16 @@ class AiMonitor(context: Context) {
         } catch (_: Throwable) {
             AiCapabilityStatus(state = AiFeatureState.AI_UNAVAILABLE, errorCode = null)
         } finally {
-            try {
-                client.close()
-            } catch (_: Throwable) {
-                // NOP
-            }
+            try { client?.close() } catch (_: Throwable) { /* NOP */ }
         }
     }
 
     private suspend fun probeVLM(): AiCapabilityStatus {
         val options = ImageDescriberOptions.builder(appContext).build()
-        val client = ImageDescription.getClient(options)
+        var client: ImageDescriber? = null
 
         return try {
+            client = ImageDescription.getClient(options)
             val status: Int = client.checkFeatureStatus().await()
             AiCapabilityStatus(state = mapFeatureStatus(status), errorCode = null)
         } catch (e: GenAiException) {
@@ -152,11 +152,7 @@ class AiMonitor(context: Context) {
         } catch (_: Throwable) {
             AiCapabilityStatus(state = AiFeatureState.AI_UNAVAILABLE, errorCode = null)
         } finally {
-            try {
-                client.close()
-            } catch (_: Throwable) {
-                // NOP
-            }
+            try { client?.close() } catch (_: Throwable) {/* NOP */ }
         }
     }
 

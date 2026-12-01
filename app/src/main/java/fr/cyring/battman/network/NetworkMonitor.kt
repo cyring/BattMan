@@ -69,7 +69,7 @@ class NetworkMonitor(context: Context) {
     }
 
     private inner class NetworkCallbackHolder (
-        var registered: Boolean = false,
+        var isRegistered: Boolean = false,
         val function: ConnectivityManager.NetworkCallback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 setConnectedState(network)
@@ -103,27 +103,27 @@ class NetworkMonitor(context: Context) {
         if (isNetworkConnected != Net.UNAVAILABLE) {
             setConnectedState(currentNetwork)
         }
-        if (callback.registered == false) {
+        if (callback.isRegistered == false) {
             try {
                 connectivityManager.registerDefaultNetworkCallback(callback.function)
-                callback.registered = true
+                callback.isRegistered = true
             } catch (_: SecurityException) {
-                callback.registered = false
+                callback.isRegistered = false
                 isNetworkConnected = Net.UNAVAILABLE
                 clearCapabilities()
             } catch (_: Exception) {
-                callback.registered = false
+                callback.isRegistered = false
             }
         }
     }
 
     fun stopListening() {
-        if (callback.registered == true) {
+        if (callback.isRegistered == true) {
             try {
                 connectivityManager.unregisterNetworkCallback(callback.function)
-                callback.registered = false
+                callback.isRegistered = false
             } catch (_: IllegalArgumentException) {
-                callback.registered = false
+                callback.isRegistered = false
             } catch (_: Exception) {
                 // NOP
             }

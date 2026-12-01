@@ -15,14 +15,14 @@ class BatteryAlertWorker(
     appContext: Context,
     workerParams: WorkerParameters
 ) : CoroutineWorker(appContext, workerParams) {
-    private val privateIntent: Intent? = appContext.registerReceiver(
-        null,
-        IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-    )
 
     override suspend fun doWork(): Result {
-        if (privateIntent != null) {
-            BatteryEventReceiver.agentMonitor(applicationContext, privateIntent)
+        val currentIntent: Intent? = applicationContext.registerReceiver(
+            null,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        )
+        if (currentIntent != null) {
+            BatteryEventReceiver.agentMonitor(applicationContext, currentIntent)
         }
         return Result.success()
     }

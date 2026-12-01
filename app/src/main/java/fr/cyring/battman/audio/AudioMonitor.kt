@@ -31,7 +31,7 @@ class AudioMonitor(context: Context) {
             val activeConfigs = audioManager.activeRecordingConfigurations
             isRecordingActive = activeConfigs.isNotEmpty()
         } catch (_: Exception) {
-            // TODO
+            isRecordingActive = false
         }
     }
 
@@ -39,7 +39,7 @@ class AudioMonitor(context: Context) {
         try {
             audioManager.unregisterAudioRecordingCallback(recordingCallback)
         } catch (_: Exception) {
-            // TODO
+            // NOP
         }
     }
 

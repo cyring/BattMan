@@ -295,7 +295,11 @@ class MainActivity : ComponentActivity() {
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_POWER_CONNECTED)
         }
-        registerReceiver(batteryEventReceiver, filter)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(batteryEventReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(batteryEventReceiver, filter)
+        }
 
         controller.startTorchMonitoring()
         controller.startAudioMonitoring()
