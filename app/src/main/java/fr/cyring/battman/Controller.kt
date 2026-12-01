@@ -45,7 +45,11 @@ enum class RefreshCase(
 
 class Controller(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("BattMan", Context.MODE_PRIVATE)
-    private val powerManager = application.getSystemService(Context.POWER_SERVICE) as PowerManager
+    private val powerManager: PowerManager? = try {
+        application.getSystemService(Context.POWER_SERVICE) as? PowerManager
+    } catch (_: Exception) {
+        null
+    }
     private lateinit var batteryMonitor: BatteryMonitor
     private val locationMonitor = LocationMonitor(application)
     private val bluetoothMonitor = BluetoothMonitor(application)
@@ -184,7 +188,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
     }
 
     fun onScreenPaused(context: Context) {
-        if (!powerManager.isInteractive && timeTracker.screenOffStartedAt == 0L) {
+        if (powerManager?.isInteractive == false && timeTracker.screenOffStartedAt == 0L) {
             timeTracker.screenOffStartedAt = System.currentTimeMillis()
         }
         val awayMinutes = refreshTime[C.CASE_AWAY] / 60_000L
@@ -204,7 +208,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
         if (intent != null) {
             updateBatteryLevel(intent, isResumedEvent = true)
         }
-        if (powerManager.isInteractive && timeTracker.screenOffStartedAt > 0L) {
+        if (powerManager?.isInteractive == true && timeTracker.screenOffStartedAt > 0L) {
             timeTracker.lastScreenOffDurationMs =
                 System.currentTimeMillis() - timeTracker.screenOffStartedAt
             timeTracker.screenOffStartedAt = 0L

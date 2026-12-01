@@ -14,7 +14,12 @@ import fr.cyring.battman.ui.IG
 import fr.cyring.battman.ui.appendInlineIcon
 
 class FlashlightMonitor(context: Context) {
-    private val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+    private val cameraManager = try {
+        context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
+    } catch (_: Exception) {
+        null
+    }
+
     private val mainHandler = Handler(Looper.getMainLooper())
 
     var isTorchOn by mutableStateOf(false)
@@ -35,15 +40,19 @@ class FlashlightMonitor(context: Context) {
     }
 
     fun startListening() {
-        try {
-            cameraManager.registerTorchCallback(torchCallback, mainHandler)
-        } catch (_: Exception) {}
+        if (cameraManager != null)
+            try {
+                cameraManager.registerTorchCallback(torchCallback, mainHandler)
+            } catch (_: Exception) {
+                torchUnavailable = true
+            }
     }
 
     fun stopListening() {
-        try {
-            cameraManager.unregisterTorchCallback(torchCallback)
-        } catch (_: Exception) {}
+        if (cameraManager != null)
+            try {
+                cameraManager.unregisterTorchCallback(torchCallback)
+            } catch (_: Exception) {}
     }
 
     fun buildTorchStatus(ctx: Context): AnnotatedString {

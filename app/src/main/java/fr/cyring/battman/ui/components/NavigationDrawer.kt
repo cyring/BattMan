@@ -52,7 +52,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-//TODO: import com.google.android.datatransport.BuildConfig
 import fr.cyring.battman.BuildConfig
 import fr.cyring.battman.C
 import fr.cyring.battman.CentralFont
@@ -402,7 +401,6 @@ fun NavigationDrawer(
                                     )
                                     HorizontalDivider()
 
-                                    val context = LocalContext.current
                                     val currentLocale = currentLocale(LocalConfiguration.current)
                                     val currentLanguageName = currentLocale.getDisplayLanguage(currentLocale).replaceFirstChar { it.uppercase() }
 
@@ -411,6 +409,7 @@ fun NavigationDrawer(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clickable {
+                                                var isSupported = false
                                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                                     val intent =
                                                         Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
@@ -420,8 +419,14 @@ fun NavigationDrawer(
                                                                 null
                                                             )
                                                         }
-                                                    context.startActivity(intent)
-                                                } else {
+                                                    try {
+                                                        context.startActivity(intent)
+                                                        isSupported = true
+                                                    } catch (_: Exception) {
+                                                        isSupported = false
+                                                    }
+                                                }
+                                                if (isSupported == false) {
                                                     Toast.makeText(
                                                         context,
                                                         R.string.unsupported,

@@ -49,7 +49,7 @@ object Diagnostics {
 
     fun updateReport(
         context: Context,
-        powerManager: PowerManager,
+        powerManager: PowerManager?,
         timeTracker: TimeTracker,
         intent: Intent,
         batteryMonitor: BatteryMonitor,
@@ -84,7 +84,7 @@ object Diagnostics {
 
         predictionMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
-                val duration: Duration? = powerManager.batteryDischargePrediction
+                val duration: Duration? = powerManager?.batteryDischargePrediction
                 duration?.toKotlinDuration()?.inWholeMilliseconds ?: -3L
             } catch (_: Exception) {
                 -2L
@@ -159,7 +159,7 @@ object Diagnostics {
 
     fun buildReport(
         context: Context,
-        powerManager: PowerManager,
+        powerManager: PowerManager?,
         timeTracker: TimeTracker,
         batteryMonitor: BatteryMonitor,
         flashLight: FlashlightMonitor,
@@ -209,7 +209,7 @@ object Diagnostics {
 
         predictionMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
-                val duration: Duration? = powerManager.batteryDischargePrediction
+                val duration: Duration? = powerManager?.batteryDischargePrediction
                 duration?.toKotlinDuration()?.inWholeMilliseconds ?: -3L
             } catch (_: Exception) {
                 -2L

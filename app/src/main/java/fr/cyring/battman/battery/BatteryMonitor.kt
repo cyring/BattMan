@@ -42,7 +42,7 @@ object BatteryTrendMask {
 
 class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
     private val prefs = context.getSharedPreferences("BattMan", Context.MODE_PRIVATE)
-    private val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+    private val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
 
     companion object {
         var timeRemainingMs by mutableLongStateOf(-1L)
@@ -193,11 +193,15 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
         tech
     })
 
-    fun buildBatterySaver(ctx: Context) = AnnotatedString(ctx.getString(if (powerManager.isPowerSaveMode == true) {
-        R.string.activated
-    } else {
-        R.string.deactivated
-    }))
+    fun buildBatterySaver(ctx: Context) = AnnotatedString(ctx.getString(if (powerManager != null)
+        if (powerManager.isPowerSaveMode == true) {
+            R.string.activated
+        } else {
+            R.string.deactivated
+         } else {
+             R.string.unsupported
+         }
+    ))
 
     fun property(ctx: Context, manager: BatteryManager, id: Int): String {
         val value = manager.getIntProperty(id)
@@ -208,20 +212,24 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
         }
     }
 
-    fun buildThermal(ctx: Context) = AnnotatedString(ctx.getString(if (Build.VERSION.SDK_INT >= 29) {
-        when (powerManager.currentThermalStatus) {
-            PowerManager.THERMAL_STATUS_NONE -> R.string.none
-            PowerManager.THERMAL_STATUS_LIGHT -> R.string.light
-            PowerManager.THERMAL_STATUS_MODERATE -> R.string.moderate
-            PowerManager.THERMAL_STATUS_SEVERE -> R.string.severe
-            PowerManager.THERMAL_STATUS_CRITICAL -> R.string.critical
-            PowerManager.THERMAL_STATUS_EMERGENCY -> R.string.emergency
-            PowerManager.THERMAL_STATUS_SHUTDOWN -> R.string.shutdown
-            else -> R.string.undefined
+    fun buildThermal(ctx: Context) = AnnotatedString(ctx.getString(if (powerManager != null)
+        if (Build.VERSION.SDK_INT >= 29) {
+            when (powerManager.currentThermalStatus) {
+                PowerManager.THERMAL_STATUS_NONE -> R.string.none
+                PowerManager.THERMAL_STATUS_LIGHT -> R.string.light
+                PowerManager.THERMAL_STATUS_MODERATE -> R.string.moderate
+                PowerManager.THERMAL_STATUS_SEVERE -> R.string.severe
+                PowerManager.THERMAL_STATUS_CRITICAL -> R.string.critical
+                PowerManager.THERMAL_STATUS_EMERGENCY -> R.string.emergency
+                PowerManager.THERMAL_STATUS_SHUTDOWN -> R.string.shutdown
+                else -> R.string.undefined
+            }
+        } else {
+            R.string.unsupported
+        } else {
+            R.string.unsupported
         }
-    } else {
-        R.string.unsupported
-    }))
+    ))
 
     fun buildVoltage(ctx: Context, voltageMv: Int) = AnnotatedString(
         if (voltageMv >= 0) {
