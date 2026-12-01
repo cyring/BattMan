@@ -300,4 +300,8 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
             return duration to formatTargetTime(ctx, ms, IG.ARROW_DOWN, ctx.getString(R.string._arrow_down_))
         }
     }
+
+    fun ruleForLevel(ctx: Context): Pair<String, Boolean> {
+        return "${ctx.getString(R.string.level)} <= ${batteryAlertThreshold}%" to false
+    }
 }

@@ -33,11 +33,16 @@ data class ReportRow(
     val store: AnnotatedString,
     val rule: String,
     val altId: Int? = null,
-    val edit: Boolean? = false,
+    var edit: Boolean? = false,
     val key: Int = 0
 ) {
     var value by mutableStateOf(store)
     var expr by mutableStateOf(rule)
+
+    fun setRule(pair: Pair<String, Boolean>) {
+        expr = pair.first
+        edit = pair.second
+    }
 }
 
 lateinit var deepRow: Array<ReportRow>
@@ -111,7 +116,7 @@ object Diagnostics {
         val aiVLM = aiMonitor.buildComponent(context, AiCapability.AI_VLM_CAP)
         val aiSpeech = aiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
-        /*TODO:deepRow[C.LEVEL].value*/
+        deepRow[C.LEVEL].setRule(batteryMonitor.ruleForLevel(context))
         deepRow[C.CYCLE].value = batteryMonitor.buildCycle(context, count)
         deepRow[C.STATUS].value = status
         deepRow[C.HEALTH].value = batteryMonitor.buildHealth(context, intent)
@@ -236,57 +241,58 @@ object Diagnostics {
         val aiVLM = aiMonitor.buildComponent(context, AiCapability.AI_VLM_CAP)
         val aiSpeech = aiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
-        fun row(labelId: Int, value: AnnotatedString, expr: String, altId: Int? = null, edit: Boolean? = null): ReportRow {
+        fun row(labelId: Int, value: AnnotatedString, altId: Int? = null, rule: Pair<String, Boolean?> = "" to null): ReportRow {
+            val (expr, edit) = rule
             return ReportRow(context.getString(labelId), value, expr, altId, edit, labelId).apply {
                 this.expr = RuleStore.resolve(context, labelId, expr)
             }
         }
 
         deepRow = arrayOf(
-            /* LEVEL    */  row(R.string.level, batteryMonitor.buildLevel(/*TODO:context*/), "${context.getString(R.string.level)} <= ${BatteryMonitor.batteryAlertThreshold}%", edit = true),
-            /* CYCLE    */  row(R.string.cycle, batteryMonitor.buildCycle(context, count), "${context.getString(R.string.cycle)} > 9999", edit = false),
-            /* STATUS   */  row(R.string.state, status, ""),
-            /* HEALTH   */  row(R.string.health, batteryMonitor.buildHealth(context, intent), ""),
-            /* TECH     */  row(R.string.technology, batteryMonitor.buildTechnology(extraTech), ""),
-            /* VOLTAGE  */  row(R.string.voltage, batteryMonitor.buildVoltage(context, voltageMv), ""),
-            /* TEMP     */  row(R.string.temperature, batteryMonitor.buildTemperature(context, batteryTemp), ""),
-            /* ENERGY   */  row(R.string.energy_counter, batteryMonitor.buildEnergyCounter(context, energy), ""),
-            /* CHARGE   */  row(R.string.charge_counter, batteryMonitor.buildChargeCounter(context, batteryManager), ""),
-            /* CURRENT  */  row(R.string.current_now, batteryMonitor.buildCurrentNow(context, batteryManager), ""),
-            /* AVG      */  row(R.string.current_average, batteryMonitor.buildCurrentAverage(context, batteryManager), ""),
-            /* PLUG     */  row(R.string.battery_plugged, batteryMonitor.buildBatteryPlug(context, intent), ""),
-            /* REMAIN   */  row(R.string.time_remaining, timeRemaining, ""),
-            /* FULL     */  row(R.string.fully_charged, fullyChargedAt, ""),
-            /* BAT_SAV  */  row(R.string.battery_saver, batteryMonitor.buildBatterySaver(context), ""),
-            /* THERMAL  */  row(R.string.thermal_status, batteryMonitor.buildThermal(context), ""),
-            /* PRESENT  */  row(R.string.battery_present, batteryMonitor.buildBatteryPresent(context, intent), ""),
-            /* BAT_LOW  */  row(R.string.battery_low, batteryMonitor.buildLowBattery(context, intent), ""),
-            /* PREDICT  */  row(R.string.prediction, prediction, ""),
-            /* EMPTY    */  row(R.string.totally_empty, totallyEmptyAt, ""),
-            /* BRIGHT   */  row(R.string.brightness, Display.buildBrightness(context, display), ""),
-            /* ADAPTIVE */  row(R.string.adaptive, Display.buildAdaptiveMode(context, display), ""),
-            /* DARK_MOD */  row(R.string.mode_dark, Display.buildDarkTheme(context, display), ""),
-            /* NIGHT_LT */  row(R.string.night_light, Display.buildNightLight(context, display), ""),
-            /* TOUCH    */  row(R.string.touchscreen, Display.buildTouchScreen(context, display), ""),
-            /* SMOOTH   */  row(R.string.refresh_rate, Display.buildSmoothDisplay(context, display), ""),
-            /* TIMEOUT  */  row(R.string.screen_timeout, Display.buildScreenTimeout(context, display), ""),
-            /* SCR_SAV  */  row(R.string.screen_saver, Display.buildScreenSaver(context, display), ""),
-            /* SCR_OFF  */  row(R.string.screen_off, Display.buildLastScreenOffDuration(context, timeTracker.lastScreenOffDurationMs), ""),
-            /* AWAKE    */  row(R.string.stay_awake, Display.buildStayAwake(context, display), ""),
-            /* TORCH    */  row(R.string.torch, flashLight.buildTorchStatus(context), ""),
-            /* AUDIO    */  row(R.string.microphone, audioMonitor.buildAudioStatus(context), ""),
-            /* LOCATION */  row(R.string.location, locationMonitor.buildLocationStatus(context), ""),
-            /* BT_MOD   */  row(R.string.bluetooth, bluetoothMonitor.buildBluetoothStatus(context), ""),
-            /* WIFI     */  row(R.string.wifi, networkMonitor.buildWiFiStatus(context), ""),
-            /* CELLULAR */  row(R.string.cellular, networkMonitor.buildCellularStatus(context), ""),
-            /* INTERNET */  row(R.string.internet, networkMonitor.buildInternetStatus(context), ""),
-            /* AIRPLANE */  row(R.string.airplane, airplaneMonitor.buildAirplaneStatus(context), ""),
-            /* AI_AS    */  row(R.string.ai_as, aiAS, ""),
-            /* AI_NPU   */  row(R.string.ai_core, aiCore, ""),
-            /* AI_INPUT */  row(R.string.ai_prompt, aiPrompt, ""),
-            /* AI_NLP   */  row(R.string.ai_nlp, aiNLP, ""),
-            /* AI_VLM   */  row(R.string.ai_vlm, aiVLM, ""),
-            /* AI_VOICE */  row(R.string.ai_speech, aiSpeech, "")
+            /* LEVEL    */  row(R.string.level, batteryMonitor.buildLevel(), rule = batteryMonitor.ruleForLevel(context)),
+            /* CYCLE    */  row(R.string.cycle, batteryMonitor.buildCycle(context, count)),
+            /* STATUS   */  row(R.string.state, status),
+            /* HEALTH   */  row(R.string.health, batteryMonitor.buildHealth(context, intent)),
+            /* TECH     */  row(R.string.technology, batteryMonitor.buildTechnology(extraTech)),
+            /* VOLTAGE  */  row(R.string.voltage, batteryMonitor.buildVoltage(context, voltageMv)),
+            /* TEMP     */  row(R.string.temperature, batteryMonitor.buildTemperature(context, batteryTemp)),
+            /* ENERGY   */  row(R.string.energy_counter, batteryMonitor.buildEnergyCounter(context, energy)),
+            /* CHARGE   */  row(R.string.charge_counter, batteryMonitor.buildChargeCounter(context, batteryManager)),
+            /* CURRENT  */  row(R.string.current_now, batteryMonitor.buildCurrentNow(context, batteryManager)),
+            /* AVG      */  row(R.string.current_average, batteryMonitor.buildCurrentAverage(context, batteryManager)),
+            /* PLUG     */  row(R.string.battery_plugged, batteryMonitor.buildBatteryPlug(context, intent)),
+            /* REMAIN   */  row(R.string.time_remaining, timeRemaining),
+            /* FULL     */  row(R.string.fully_charged, fullyChargedAt),
+            /* BAT_SAV  */  row(R.string.battery_saver, batteryMonitor.buildBatterySaver(context)),
+            /* THERMAL  */  row(R.string.thermal_status, batteryMonitor.buildThermal(context)),
+            /* PRESENT  */  row(R.string.battery_present, batteryMonitor.buildBatteryPresent(context, intent)),
+            /* BAT_LOW  */  row(R.string.battery_low, batteryMonitor.buildLowBattery(context, intent)),
+            /* PREDICT  */  row(R.string.prediction, prediction),
+            /* EMPTY    */  row(R.string.totally_empty, totallyEmptyAt),
+            /* BRIGHT   */  row(R.string.brightness, Display.buildBrightness(context, display)),
+            /* ADAPTIVE */  row(R.string.adaptive, Display.buildAdaptiveMode(context, display)),
+            /* DARK_MOD */  row(R.string.mode_dark, Display.buildDarkTheme(context, display)),
+            /* NIGHT_LT */  row(R.string.night_light, Display.buildNightLight(context, display)),
+            /* TOUCH    */  row(R.string.touchscreen, Display.buildTouchScreen(context, display)),
+            /* SMOOTH   */  row(R.string.refresh_rate, Display.buildSmoothDisplay(context, display)),
+            /* TIMEOUT  */  row(R.string.screen_timeout, Display.buildScreenTimeout(context, display)),
+            /* SCR_SAV  */  row(R.string.screen_saver, Display.buildScreenSaver(context, display)),
+            /* SCR_OFF  */  row(R.string.screen_off, Display.buildLastScreenOffDuration(context, timeTracker.lastScreenOffDurationMs)),
+            /* AWAKE    */  row(R.string.stay_awake, Display.buildStayAwake(context, display)),
+            /* TORCH    */  row(R.string.torch, flashLight.buildTorchStatus(context)),
+            /* AUDIO    */  row(R.string.microphone, audioMonitor.buildAudioStatus(context)),
+            /* LOCATION */  row(R.string.location, locationMonitor.buildLocationStatus(context)),
+            /* BT_MOD   */  row(R.string.bluetooth, bluetoothMonitor.buildBluetoothStatus(context)),
+            /* WIFI     */  row(R.string.wifi, networkMonitor.buildWiFiStatus(context)),
+            /* CELLULAR */  row(R.string.cellular, networkMonitor.buildCellularStatus(context)),
+            /* INTERNET */  row(R.string.internet, networkMonitor.buildInternetStatus(context)),
+            /* AIRPLANE */  row(R.string.airplane, airplaneMonitor.buildAirplaneStatus(context)),
+            /* AI_AS    */  row(R.string.ai_as, aiAS),
+            /* AI_NPU   */  row(R.string.ai_core, aiCore),
+            /* AI_INPUT */  row(R.string.ai_prompt, aiPrompt),
+            /* AI_NLP   */  row(R.string.ai_nlp, aiNLP),
+            /* AI_VLM   */  row(R.string.ai_vlm, aiVLM),
+            /* AI_VOICE */  row(R.string.ai_speech, aiSpeech)
         )
         return listOf(
             deepRow[C.LEVEL],
