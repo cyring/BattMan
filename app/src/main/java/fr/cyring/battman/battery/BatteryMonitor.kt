@@ -5,18 +5,20 @@ import android.content.Intent
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
-import androidx.compose.runtime.*
 import android.text.format.DateFormat
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.core.content.edit
 import androidx.core.text.util.LocalePreferences
 import fr.cyring.battman.C
 import fr.cyring.battman.R
+import fr.cyring.battman.Preferences
 import fr.cyring.battman.waitingStyle
-import fr.cyring.battman.getIntInBounds
-import fr.cyring.battman.ui.*
+import fr.cyring.battman.ui.appendInlineIcon
+import fr.cyring.battman.ui.IG
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -41,7 +43,6 @@ object BatteryTrendMask {
 }
 
 class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
-    private val prefs = context.getSharedPreferences("BattMan", Context.MODE_PRIVATE)
     private val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
 
     companion object {
@@ -94,21 +95,21 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
     }
 
     init {
-        batteryAlertThreshold = prefs.getIntInBounds("batteryAlertThreshold", C.MIN_ALERT_THRESHOLD, C.MAX_ALERT_THRESHOLD, C.BATTERY_ALERT_THRESHOLD)
-        maxAlerts = prefs.getIntInBounds("maxAlerts", C.MIN_MAX_ALERTS, C.MAX_MAX_ALERTS, C.DEFAULT_MAX_ALERTS)
+        batteryAlertThreshold = Preferences.getIntInBounds(context, "batteryAlertThreshold", C.MIN_ALERT_THRESHOLD, C.MAX_ALERT_THRESHOLD, C.BATTERY_ALERT_THRESHOLD)
+        maxAlerts = Preferences.getIntInBounds(context, "maxAlerts", C.MIN_MAX_ALERTS, C.MAX_MAX_ALERTS, C.DEFAULT_MAX_ALERTS)
         BatteryEventReceiver.maxAlerts = maxAlerts
     }
 
-    fun updateBatteryAlertThreshold(value: Int) {
+    fun updateBatteryAlertThreshold(context: Context, value: Int) {
         batteryAlertThreshold = value
-        prefs.edit { putInt("batteryAlertThreshold", value) }
+        Preferences.putInt(context, "batteryAlertThreshold", value)
     }
 
-    fun updateMaxAlerts(value: Int) {
+    fun updateMaxAlerts(context: Context, value: Int) {
         maxAlerts = value
         BatteryEventReceiver.maxAlerts = value
         BatteryEventReceiver.resetAlertCount()
-        prefs.edit { putInt("maxAlerts", value) }
+        Preferences.putInt(context, "maxAlerts", value)
     }
 
     fun buildWaitingText(context: Context): AnnotatedString = buildAnnotatedString {

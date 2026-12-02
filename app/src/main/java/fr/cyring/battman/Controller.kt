@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import fr.cyring.battman.ai.AiMonitor
@@ -44,7 +43,8 @@ enum class RefreshCase(
 }
 
 class Controller(application: Application) : AndroidViewModel(application) {
-    private val prefs = application.getSharedPreferences("BattMan", Context.MODE_PRIVATE)
+    private val appContext: Context = application.applicationContext
+
     private val powerManager: PowerManager? = try {
         application.getSystemService(Context.POWER_SERVICE) as? PowerManager
     } catch (_: Exception) {
@@ -72,13 +72,13 @@ class Controller(application: Application) : AndroidViewModel(application) {
     val audioMonitor = AudioMonitor(application)
 
     val autoRefresh = mutableStateListOf(
-        prefs.getBoolean(RefreshCase.FOCUS.prefKey, RefreshCase.FOCUS.defaultAuto),
-        prefs.getBoolean(RefreshCase.AWAY.prefKey, RefreshCase.AWAY.defaultAuto)
+        Preferences.getBoolean(appContext, RefreshCase.FOCUS.prefKey, RefreshCase.FOCUS.defaultAuto),
+        Preferences.getBoolean(appContext, RefreshCase.AWAY.prefKey, RefreshCase.AWAY.defaultAuto)
     )
 
     val refreshTime = mutableStateListOf(
-        prefs.getLongInBounds(RefreshCase.FOCUS.prefTimeKey, RefreshCase.FOCUS.minTimeMs, RefreshCase.FOCUS.maxTimeMs, prefs.getLong("refreshTime", RefreshCase.FOCUS.defaultTimeMs)),
-        prefs.getLongInBounds(RefreshCase.AWAY.prefTimeKey, RefreshCase.AWAY.minTimeMs, RefreshCase.AWAY.maxTimeMs, RefreshCase.AWAY.defaultTimeMs)
+        Preferences.getLongInBounds(appContext, RefreshCase.FOCUS.prefTimeKey, RefreshCase.FOCUS.minTimeMs, RefreshCase.FOCUS.maxTimeMs, Preferences.getLong(appContext, "refreshTime", RefreshCase.FOCUS.defaultTimeMs)),
+        Preferences.getLongInBounds(appContext, RefreshCase.AWAY.prefTimeKey, RefreshCase.AWAY.minTimeMs, RefreshCase.AWAY.maxTimeMs, RefreshCase.AWAY.defaultTimeMs)
     )
 
     var report by mutableStateOf<List<ReportRow>>(emptyList())
@@ -89,7 +89,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
         // Initialize the store of default rule expressions
         RuleStore.init(context)
         // Initialize the Battery monitoring
-        batteryMonitor = BatteryMonitor(getApplication(), tongue)
+        batteryMonitor = BatteryMonitor(appContext, tongue)
         // Create the first full Diagnostics Report
         buildData(context)
         // Reactive observer: automatically manages the foreground loop when CASE_FOCUS settings change
@@ -161,10 +161,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
         val config = RefreshCase.entries[idx]
         autoRefresh[idx] = enabled
         refreshTime[idx] = time
-        prefs.edit {
-            putBoolean(config.prefKey, enabled)
-            putLong(config.prefTimeKey, time)
-        }
+        Preferences.putBoolean(appContext, config.prefKey, enabled)
+        Preferences.putLong(appContext, config.prefTimeKey, time)
     }
 
     // Function pointer callbacks table (C-style function pointer array)
@@ -173,18 +171,18 @@ class Controller(application: Application) : AndroidViewModel(application) {
         { enabled, time -> updateAutoRefresh(C.CASE_AWAY, enabled, time) }
     )
 
-    var themeMode by mutableIntStateOf(prefs.getInt("themeMode", C.THEME_SYSTEM))
+    var themeMode by mutableIntStateOf(Preferences.getInt(appContext, "themeMode", C.THEME_SYSTEM))
 
     fun updateThemeMode(mode: Int) {
         themeMode = mode
-        prefs.edit { putInt("themeMode", mode) }
+        Preferences.putInt(appContext, "themeMode", mode)
     }
 
-    var fontSizeMode by mutableIntStateOf(prefs.getInt("fontSizeMode", C.FONT_SIZE_SYSTEM))
+    var fontSizeMode by mutableIntStateOf(Preferences.getInt(appContext, "fontSizeMode", C.FONT_SIZE_SYSTEM))
 
     fun updateFontSizeMode(mode: Int) {
         fontSizeMode = mode
-        prefs.edit { putInt("fontSizeMode", mode) }
+        Preferences.putInt(appContext, "fontSizeMode", mode)
     }
 
     fun onScreenPaused(context: Context) {

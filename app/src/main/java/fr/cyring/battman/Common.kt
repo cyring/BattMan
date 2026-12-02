@@ -95,6 +95,7 @@ object C {
     const val DEEP_ROW_TAIL: Int = AI_VOICE + 1
 }
 
+/*TODO: Reserved functions
 fun SharedPreferences.getLongInBounds(key: String, min: Long, max: Long, default: Long): Long {
     val value = getLong(key, default)
     return if (value in min..max) value else default
@@ -104,7 +105,7 @@ fun SharedPreferences.getIntInBounds(key: String, min: Int, max: Int, default: I
     val value = getInt(key, default)
     return if (value in min..max) value else default
 }
-
+*/
 fun currentLocale(cfg: Configuration): Locale {
     return if (cfg.locales.isEmpty == false) {
         cfg.locales[0]
@@ -128,6 +129,171 @@ enum class AiCapability {
     AI_SPEECH_CAP
 }
 
+object Preferences {
+    private const val DEFAULT_PREFS_NAME = "BattMan"
+
+    private fun store(context: Context, name: String): SharedPreferences {
+        return context.getSharedPreferences(name, Context.MODE_PRIVATE)
+    }
+
+    fun getInt(
+        context: Context,
+        key: String,
+        default: Int,
+        name: String = DEFAULT_PREFS_NAME
+    ): Int {
+        return store(context, name).getInt(key, default)
+    }
+
+    @Suppress("ApplySharedPref")
+    fun putInt(
+        context: Context,
+        key: String,
+        value: Int,
+        commit: Boolean = false,
+        name: String = DEFAULT_PREFS_NAME
+    ) {
+        val editor = store(context, name).edit()
+        editor.putInt(key, value)
+        if (commit == true) {
+            editor.commit()
+        } else {
+            editor.apply()
+        }
+    }
+
+    fun getIntInBounds(
+        context: Context,
+        key: String,
+        min: Int,
+        max: Int,
+        default: Int,
+        name: String = DEFAULT_PREFS_NAME
+    ): Int {
+        val value = getInt(context, key, default, name)
+        if (value in min..max) {
+            return value
+        }
+        return default
+    }
+
+    fun getLong(
+        context: Context,
+        key: String,
+        default: Long,
+        name: String = DEFAULT_PREFS_NAME
+    ): Long {
+        return store(context, name).getLong(key, default)
+    }
+
+    @Suppress("ApplySharedPref")
+    fun putLong(
+        context: Context,
+        key: String,
+        value: Long,
+        commit: Boolean = false,
+        name: String = DEFAULT_PREFS_NAME
+    ) {
+        val editor = store(context, name).edit()
+        editor.putLong(key, value)
+        if (commit == true) {
+            editor.commit()
+        } else {
+            editor.apply()
+        }
+    }
+
+    fun getLongInBounds(
+        context: Context,
+        key: String,
+        min: Long,
+        max: Long,
+        default: Long,
+        name: String = DEFAULT_PREFS_NAME
+    ): Long {
+        val value = getLong(context, key, default, name)
+        if (value in min..max) {
+            return value
+        }
+        return default
+    }
+
+    fun getBoolean(
+        context: Context,
+        key: String,
+        default: Boolean,
+        name: String = DEFAULT_PREFS_NAME
+    ): Boolean {
+        return store(context, name).getBoolean(key, default)
+    }
+
+    @Suppress("ApplySharedPref")
+    fun putBoolean(
+        context: Context,
+        key: String,
+        value: Boolean,
+        commit: Boolean = false,
+        name: String = DEFAULT_PREFS_NAME
+    ) {
+        val editor = store(context, name).edit()
+        editor.putBoolean(key, value)
+        if (commit == true) {
+            editor.commit()
+        } else {
+            editor.apply()
+        }
+    }
+
+    fun getString(
+        context: Context,
+        key: String,
+        default: String? = null,
+        name: String = DEFAULT_PREFS_NAME
+    ): String? {
+        return store(context, name).getString(key, default)
+    }
+
+    fun putString(
+        context: Context,
+        key: String,
+        value: String?,
+        commit: Boolean = false,
+        name: String = DEFAULT_PREFS_NAME
+    ): Boolean {
+        val editor = store(context, name).edit()
+        editor.putString(key, value)
+        if (commit == true) {
+            return editor.commit()
+        } else {
+            editor.apply()
+            return true
+        }
+    }
+
+    fun remove(
+        context: Context,
+        key: String,
+        commit: Boolean = false,
+        name: String = DEFAULT_PREFS_NAME
+    ): Boolean {
+        val editor = store(context, name).edit()
+        editor.remove(key)
+        if (commit == true) {
+            return editor.commit()
+        } else {
+            editor.apply()
+            return true
+        }
+    }
+
+    fun getAll(
+        context: Context,
+        name: String = DEFAULT_PREFS_NAME
+    ): Map<String, *> {
+        return store(context, name).all
+    }
+}
+
 object RuleStore {
     private const val PREFS_NAME = "BattMan.Rules"
     private val cache = mutableMapOf<String, String>()
@@ -135,7 +301,7 @@ object RuleStore {
 
     fun init(context: Context) {
         if (initialized == false) {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).all.forEach { (key, value) ->
+            Preferences.getAll(context, PREFS_NAME).forEach { (key, value) ->
                 if (value is String) {
                     cache[key] = value
                 }
@@ -157,7 +323,7 @@ object RuleStore {
         val name = nameOf(context, key)
         if (name != null) {
             cache[name] = expr
-            return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(name, expr).commit()
+            return Preferences.putString(context, name, expr, commit = true, name = PREFS_NAME)
         } else
             return false
     }
@@ -166,7 +332,7 @@ object RuleStore {
         val name = nameOf(context, key)
         if (name != null) {
             cache.remove(name)
-            return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().remove(name).commit()
+            return Preferences.remove(context, name, commit = true, name = PREFS_NAME)
         } else
             return false
     }

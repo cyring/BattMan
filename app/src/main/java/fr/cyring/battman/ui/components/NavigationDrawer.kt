@@ -333,7 +333,7 @@ fun NavigationDrawer(
                                         value = BatteryMonitor.batteryAlertThreshold.toFloat(),
                                         valueRange = C.MIN_ALERT_THRESHOLD.toFloat()..C.MAX_ALERT_THRESHOLD.toFloat(),
                                         onValueChange = { newValue ->
-                                            batteryMonitor.updateBatteryAlertThreshold(newValue.roundToInt())
+                                            batteryMonitor.updateBatteryAlertThreshold(context, newValue.roundToInt())
                                         },
                                         track = { sliderState ->
                                             SliderDefaults.Track(
@@ -389,7 +389,7 @@ fun NavigationDrawer(
                                         valueRange = C.MIN_MAX_ALERTS.toFloat()..C.MAX_MAX_ALERTS.toFloat(),
                                         steps = 9,
                                         onValueChange = { newValue ->
-                                            batteryMonitor.updateMaxAlerts(newValue.roundToInt())
+                                            batteryMonitor.updateMaxAlerts(context, newValue.roundToInt())
                                         },
                                         track = { sliderState ->
                                             SliderDefaults.Track(
@@ -586,9 +586,10 @@ fun NavigationDrawer(
                                                         C.DEFAULT_TIME_AWAY
                                                     )
                                                     batteryMonitor.updateBatteryAlertThreshold(
+                                                        context,
                                                         C.BATTERY_ALERT_THRESHOLD
                                                     )
-                                                    batteryMonitor.updateMaxAlerts(C.DEFAULT_MAX_ALERTS)
+                                                    batteryMonitor.updateMaxAlerts(context, C.DEFAULT_MAX_ALERTS)
                                                     Toast.makeText(context, R.string.reset, Toast.LENGTH_SHORT).show()
                                                 }
                                             ) {
