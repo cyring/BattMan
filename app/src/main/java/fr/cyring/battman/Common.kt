@@ -72,7 +72,9 @@ object C {
     const val NIGHT_LT: Int = DARK_MOD + 1
     const val TOUCH: Int = NIGHT_LT + 1
     const val SMOOTH: Int = TOUCH + 1
-    const val TIMEOUT: Int = SMOOTH + 1
+    const val DISP_RES: Int = SMOOTH + 1
+    const val DENSITY: Int = DISP_RES + 1
+    const val TIMEOUT: Int = DENSITY + 1
     const val SCR_SAV: Int = TIMEOUT + 1
     const val SCR_OFF: Int = SCR_SAV + 1
     const val AWAKE: Int = SCR_OFF + 1

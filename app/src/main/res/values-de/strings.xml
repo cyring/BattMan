@@ -59,6 +59,9 @@
     <string name="finger">Touch</string>
     <string name="notouch">Nicht-Touch</string>
     <string name="refresh_rate">Flüssiges Display</string>
+    <string name="resolution">Auflösung</string>
+    <string name="density">Pixeldichte</string>
+    <string name="reference_dpi">Referenz %d dpi</string>
     <string name="screen_timeout">Bildschirm-Timeout</string>
     <string name="screen_saver">Bildschirmschoner</string>
     <string name="screen_off">Stoppuhr</string>

@@ -58,6 +58,9 @@
     <string name="finger">Tactile</string>
     <string name="notouch">Non tactile</string>
     <string name="refresh_rate">Écran fluide</string>
+    <string name="resolution">Résolution</string>
+    <string name="density">Densité</string>
+    <string name="reference_dpi">Référence %d dpi</string>
     <string name="screen_timeout">Délai d\'écran</string>
     <string name="screen_saver">Veille écran</string>
     <string name="screen_off">Chronomètre</string>

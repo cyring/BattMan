@@ -59,6 +59,9 @@
     <string name="finger">Táctil</string>
     <string name="notouch">No táctil</string>
     <string name="refresh_rate">Pantalla fluida</string>
+    <string name="resolution">Resolución</string>
+    <string name="density">Densidad</string>
+    <string name="reference_dpi">Referencia %d dpi</string>
     <string name="screen_timeout">Pantalla apagada</string>
     <string name="screen_saver">Pantalla retraso</string>
     <string name="screen_off">Cronógrafo</string>

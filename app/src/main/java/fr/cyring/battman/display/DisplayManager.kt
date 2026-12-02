@@ -7,15 +7,21 @@ import android.os.BatteryManager
 import android.os.Build
 import android.provider.Settings
 import android.provider.Settings.System.getInt
+import android.util.DisplayMetrics
 import android.view.Display
+import android.widget.Toast
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import fr.cyring.battman.M
 import fr.cyring.battman.R
 import fr.cyring.battman.ui.IG
 import fr.cyring.battman.ui.appendInlineIcon
 import fr.cyring.battman.waitingStyle
+import kotlin.Int
 import kotlin.time.Duration.Companion.milliseconds
 
 data class DisplayInfo(
@@ -25,15 +31,77 @@ data class DisplayInfo(
     val nightState: Boolean?,
     val touchKind: Int,
     val refreshRate: Float,
+    val resolution: ResolutionMetrics,
+    val density: DensityMetrics,
     val screenTimeoutMs: Long,
     val screenSaverEnabled: Boolean?,
     val stayAwake: Int
-)
+) {
+    data class ResolutionMetrics(
+        val currentWidth: Int = 0,
+        val currentHeight: Int = 0,
+        val factoryWidth: Int = 0,
+        val factoryHeight: Int = 0
+    )
+
+    data class DensityMetrics(
+        val dpi: Int = 0,
+        val ref: Int = 160,
+        val scaling: Float = 0f,
+        val percent: Float = 0f
+    ) {
+        companion object {
+            fun percentFrom(
+                dpi: Int,
+                referenceDpi: Int = DisplayMetrics.DENSITY_DEFAULT
+            ): Float {
+                if ((dpi <= 0) || (referenceDpi <= 0)) {
+                    return 0f
+                }
+                return ((dpi.toFloat() - referenceDpi.toFloat()) / referenceDpi.toFloat()) * 100f
+            }
+
+            fun from(
+                dpi: Int,
+                scaling: Float,
+                referenceDpi: Int = DisplayMetrics.DENSITY_DEFAULT
+            ): DensityMetrics {
+                if (dpi <= 0) {
+                    return DensityMetrics()
+                }
+                val resolvedScaling = if (scaling > 0f) {
+                    scaling
+                } else {
+                    dpi.toFloat() / DisplayMetrics.DENSITY_DEFAULT.toFloat()
+                }
+                val percent = percentFrom(
+                    dpi = dpi,
+                    referenceDpi = referenceDpi
+                )
+                return DensityMetrics(
+                    dpi = dpi,
+                    ref = referenceDpi,
+                    scaling = resolvedScaling,
+                    percent = percent
+                )
+            }
+        }
+    }
+}
 
 object Display {
     fun collect(ctx: Context): DisplayInfo {
         val displayManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             ctx.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
+        } else {
+            null
+        }
+        val defaultDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                displayManager?.getDisplay(Display.DEFAULT_DISPLAY)
+            } catch (_: Exception) {
+                null
+            }
         } else {
             null
         }
@@ -78,6 +146,38 @@ object Display {
             -1
         }
 
+        fun computeResolutionMetrics(display: Display?): DisplayInfo.ResolutionMetrics {
+            if (display == null) {
+                return DisplayInfo.ResolutionMetrics()
+            }
+            return try {
+                val activeMode = display.mode ?: run {
+                    return DisplayInfo.ResolutionMetrics()
+                }
+                val curWidth = activeMode.physicalWidth
+                val curHeight = activeMode.physicalHeight
+                if (curWidth <= 0 || curHeight <= 0) {
+                    return DisplayInfo.ResolutionMetrics()
+                }
+                val modes = display.supportedModes.orEmpty()
+                val factoryMode = modes.maxByOrNull { mode ->
+                    mode.physicalWidth.toLong() * mode.physicalHeight.toLong()
+                } ?: activeMode
+
+                DisplayInfo.ResolutionMetrics(
+                    currentWidth = curWidth,
+                    currentHeight = curHeight,
+                    factoryWidth = factoryMode.physicalWidth,
+                    factoryHeight = factoryMode.physicalHeight
+                )
+            } catch (_: Exception) {
+                DisplayInfo.ResolutionMetrics()
+            }
+        }
+
+        val resolution: DisplayInfo.ResolutionMetrics = computeResolutionMetrics(defaultDisplay)
+        val displayMetrics: DisplayMetrics = ctx.resources.displayMetrics
+
         return DisplayInfo(
             brightness = brightness,
             adaptive = adaptive,
@@ -92,16 +192,16 @@ object Display {
                 null
             },
             touchKind = sysConf.touchscreen,
-            refreshRate = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                try {
-                    val display = displayManager?.getDisplay(Display.DEFAULT_DISPLAY)
-                    display?.refreshRate ?: 0f
-                } catch (_: Exception) {
-                    0f
-                }
-            } else {
+            refreshRate = try {
+                defaultDisplay?.refreshRate ?: 0f
+            } catch (_: Exception) {
                 0f
             },
+            resolution = resolution,
+            density = DisplayInfo.DensityMetrics.from(
+                dpi = displayMetrics.densityDpi,
+                scaling = displayMetrics.density
+            ),
             screenTimeoutMs = screenTimeoutMs,
             screenSaverEnabled = screenSaverEnabled,
             stayAwake = stayAwake
@@ -166,7 +266,6 @@ object Display {
 
     fun buildLastScreenOffDuration(ctx: Context, ms: Long): AnnotatedString = if (ms == -1L) {
         buildAnnotatedString {
-            //append(ctx.getString(R.string._wait_) + ' ')
             appendInlineIcon(IG.WAIT, ctx.getString(R.string._wait_))
             append(' ')
             append(ctx.getString(R.string.waiting).waitingStyle())
@@ -184,7 +283,6 @@ object Display {
             )
         }
         buildAnnotatedString {
-            //append(ctx.getString(R.string._calc_) + ' ')
             appendInlineIcon(IG.CALC, ctx.getString(R.string._calc_))
             append(' ')
             append(durationString)
@@ -208,6 +306,25 @@ object Display {
                 }
                 if (display.stayAwake and allMASK.inv() != 0) append("[?]")
             }
+        }
+    }
+
+    fun buildResolutionMetrics(display: DisplayInfo) = buildAnnotatedString {
+        append("${display.resolution.factoryWidth}x${display.resolution.factoryHeight} px")
+    }
+
+    fun buildDensityMetrics(ctx: Context, display: DisplayInfo) = buildAnnotatedString {
+        withLink(
+            LinkAnnotation.Clickable(
+                tag = "reference_dpi",
+                styles = TextLinkStyles(),
+                linkInteractionListener = {
+                    Toast.makeText(ctx, ctx.getString(R.string.reference_dpi, display.density.ref), Toast.LENGTH_LONG).show()
+                }
+            )
+        ) {
+            append("${display.density.dpi} dpi (${display.density.percent.toInt()}%)")
+            appendInlineIcon(IG.INFO, ctx.getString(R.string._info_))
         }
     }
 }

@@ -302,6 +302,10 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
     }
 
     fun ruleForLevel(ctx: Context): Pair<String, Boolean> {
-        return "${ctx.getString(R.string.level)} <= ${batteryAlertThreshold}%" to false
+        return  "${ctx.getString(R.string.level)} <= ${batteryAlertThreshold}%" +
+                " && ${ctx.getString(R.string.state)}" +
+                " & (!(${ctx.getString(R.string.charging)}|${ctx.getString(R.string.full)})" +
+                " & (${ctx.getString(R.string.discharging)}|${ctx.getString(R.string.not_charging)}))" +
+                " && (${ctx.getString(R.string.max_alerts)} == 0 || alertCount < ${maxAlerts})" to false
     }
 }
