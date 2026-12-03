@@ -2,7 +2,6 @@ package fr.cyring.battman
 
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
@@ -32,7 +31,7 @@ data class ReportRow(
     val label: String,
     val store: AnnotatedString,
     val rule: String,
-    val altId: Int? = null,
+    val alt: Int? = null,
     var edit: Boolean? = false,
     val key: Int = 0
 ) {
@@ -54,9 +53,9 @@ object Diagnostics {
 
     fun updateReport(
         context: Context,
+        intent: Intent,
         powerManager: PowerManager?,
         timeTracker: TimeTracker,
-        intent: Intent,
         batteryMonitor: BatteryMonitor,
         flashLight: FlashlightMonitor,
         audioMonitor: AudioMonitor,
@@ -70,22 +69,9 @@ object Diagnostics {
             Context.BATTERY_SERVICE
         ) as BatteryManager
 
-        fun extra(key: String, default: Int = -1) =
-            intent.getIntExtra(key, default)
-
-        val count = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            extra(BatteryManager.EXTRA_CYCLE_COUNT)
-        } else {
-            -1
-        }
-
         updateBatteryLevel(intent)
 
         val status = batteryMonitor.buildStatus(context)
-
-        val extraTech = intent.getStringExtra(
-            BatteryManager.EXTRA_TECHNOLOGY
-        ) ?: "Unknown"
 
         predictionMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
@@ -117,13 +103,13 @@ object Diagnostics {
         val aiSpeech = aiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
         deepRow[C.LEVEL].setRule(batteryMonitor.ruleForLevel(context))
-        deepRow[C.CYCLE].value = batteryMonitor.buildCycle(context, count)
+        deepRow[C.CYCLE].value = batteryMonitor.buildCycle(context, intent)
         deepRow[C.STATUS].value = status
         deepRow[C.HEALTH].value = batteryMonitor.buildHealth(context, intent)
-        deepRow[C.TECH].value = batteryMonitor.buildTechnology(extraTech)
-        deepRow[C.VOLTAGE].value = batteryMonitor.buildVoltage(context, extra(BatteryManager.EXTRA_VOLTAGE))
-        deepRow[C.TEMP].value = batteryMonitor.buildTemperature(context, extra(BatteryManager.EXTRA_TEMPERATURE))
-        deepRow[C.ENERGY].value = batteryMonitor.buildEnergyCounter(context, batteryManager.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER))
+        deepRow[C.TECH].value = batteryMonitor.buildTechnology(intent)
+        deepRow[C.VOLTAGE].value = batteryMonitor.buildVoltage(context, intent)
+        deepRow[C.TEMP].value = batteryMonitor.buildTemperature(context, intent)
+        deepRow[C.ENERGY].value = batteryMonitor.buildEnergyCounter(context, batteryManager)
         deepRow[C.CHARGE].value = batteryMonitor.buildChargeCounter(context, batteryManager)
         deepRow[C.CURRENT].value = batteryMonitor.buildCurrentNow(context, batteryManager)
         deepRow[C.AVG].value = batteryMonitor.buildCurrentAverage(context, batteryManager)
@@ -166,6 +152,7 @@ object Diagnostics {
 
     fun buildReport(
         context: Context,
+        intent: Intent?,
         powerManager: PowerManager?,
         timeTracker: TimeTracker,
         batteryMonitor: BatteryMonitor,
@@ -177,10 +164,7 @@ object Diagnostics {
         networkMonitor: NetworkMonitor,
         aiMonitor: AiMonitor
     ): List<ReportRow> {
-        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
 
-        @Suppress("DEPRECATION")
-        val intent = context.registerReceiver(null, filter)
         if (intent == null) {
             deepRow = Array(C.DEEP_ROW_TAIL) {
                 ReportRow("", AnnotatedString(""), "")
@@ -193,26 +177,9 @@ object Diagnostics {
             Context.BATTERY_SERVICE
         ) as BatteryManager
 
-        fun extra(key: String, default: Int = -1) =
-            intent.getIntExtra(key, default)
-
-        val count = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            extra(BatteryManager.EXTRA_CYCLE_COUNT)
-        } else {
-            -1
-        }
-
         updateBatteryLevel(intent)
 
         val status = batteryMonitor.buildStatus(context)
-        val energy = batteryManager.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER)
-
-        val voltageMv = extra(BatteryManager.EXTRA_VOLTAGE)
-        val batteryTemp = extra(BatteryManager.EXTRA_TEMPERATURE)
-
-        val extraTech = intent.getStringExtra(
-            BatteryManager.EXTRA_TECHNOLOGY
-        ) ?: "Unknown"
 
         predictionMs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
@@ -252,13 +219,13 @@ object Diagnostics {
 
         deepRow = arrayOf(
             /* LEVEL    */  row(R.string.level, batteryMonitor.buildLevel(), rule = batteryMonitor.ruleForLevel(context)),
-            /* CYCLE    */  row(R.string.cycle, batteryMonitor.buildCycle(context, count)),
+            /* CYCLE    */  row(R.string.cycle, batteryMonitor.buildCycle(context, intent)),
             /* STATUS   */  row(R.string.state, status),
             /* HEALTH   */  row(R.string.health, batteryMonitor.buildHealth(context, intent)),
-            /* TECH     */  row(R.string.technology, batteryMonitor.buildTechnology(extraTech)),
-            /* VOLTAGE  */  row(R.string.voltage, batteryMonitor.buildVoltage(context, voltageMv)),
-            /* TEMP     */  row(R.string.temperature, batteryMonitor.buildTemperature(context, batteryTemp)),
-            /* ENERGY   */  row(R.string.energy_counter, batteryMonitor.buildEnergyCounter(context, energy)),
+            /* TECH     */  row(R.string.technology, batteryMonitor.buildTechnology(intent)),
+            /* VOLTAGE  */  row(R.string.voltage, batteryMonitor.buildVoltage(context, intent)),
+            /* TEMP     */  row(R.string.temperature, batteryMonitor.buildTemperature(context, intent)),
+            /* ENERGY   */  row(R.string.energy_counter, batteryMonitor.buildEnergyCounter(context, batteryManager)),
             /* CHARGE   */  row(R.string.charge_counter, batteryMonitor.buildChargeCounter(context, batteryManager)),
             /* CURRENT  */  row(R.string.current_now, batteryMonitor.buildCurrentNow(context, batteryManager)),
             /* AVG      */  row(R.string.current_average, batteryMonitor.buildCurrentAverage(context, batteryManager)),

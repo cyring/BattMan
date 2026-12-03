@@ -22,6 +22,7 @@ import fr.cyring.battman.ui.IG
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.Int
 import kotlin.time.Duration.Companion.milliseconds
 
 object BatteryTrendMask {
@@ -44,6 +45,8 @@ object BatteryTrendMask {
 
 class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
     private val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+
+    private fun extra(intent: Intent, key: String, default: Int = -1) = intent.getIntExtra(key, default)
 
     companion object {
         var timeRemainingMs by mutableLongStateOf(-1L)
@@ -145,7 +148,15 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
     }
 
     fun buildLevel(/*TODO:ctx: Context*/) = AnnotatedString("$batteryPercent%")
-    fun buildCycle(ctx: Context, count: Int) = AnnotatedString(if (count < 0) ctx.getString(R.string.unavailable) else count.toString())
+
+    fun buildCycle(ctx: Context, intent: Intent): AnnotatedString {
+        val count = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            extra(intent, BatteryManager.EXTRA_CYCLE_COUNT)
+        } else {
+            -1
+        }
+        return AnnotatedString(if (count < 0) ctx.getString(R.string.unavailable) else count.toString())
+    }
 
     fun buildStatus(ctx: Context) = AnnotatedString(ctx.getString(when (batteryTrendMask and BatteryTrendMask.MASK_CHARGE) {
         BatteryTrendMask.STATE_CHARGING -> R.string.charging
@@ -188,11 +199,19 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
         R.string.no
     }))
 
-    fun buildTechnology(tech: String) = AnnotatedString(if (tech == "Unknown") {
-        Build.MANUFACTURER
-    } else {
-        tech
-    })
+    fun buildTechnology(intent: Intent): AnnotatedString {
+        val extraTech = intent.getStringExtra(
+            BatteryManager.EXTRA_TECHNOLOGY
+        ) ?: "Unknown"
+
+        return AnnotatedString(
+            if (extraTech == "Unknown") {
+                Build.MANUFACTURER
+            } else {
+                extraTech
+            }
+        )
+    }
 
     fun buildBatterySaver(ctx: Context) = AnnotatedString(ctx.getString(if (powerManager != null)
         if (powerManager.isPowerSaveMode == true) {
@@ -232,36 +251,46 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
         }
     ))
 
-    fun buildVoltage(ctx: Context, voltageMv: Int) = AnnotatedString(
-        if (voltageMv >= 0) {
-            "%.3f V".format(tongue[C.CASE_FOCUS], voltageMv / 1000.0)
-        } else {
-            ctx.getString(R.string.unavailable)
-        }
-    )
-
-    fun buildTemperature(ctx: Context, temp: Int) = AnnotatedString(
-        if (temp >= 0) {
-            val celsius = temp / 10.0
-            val unit = LocalePreferences.getTemperatureUnit()
-            if (unit == LocalePreferences.TemperatureUnit.FAHRENHEIT) {
-                val fahrenheit = (celsius * 1.8) + 32.0
-                ctx.getString(R.string.fahrenheit_format).format(tongue[C.CASE_FOCUS], fahrenheit)
+    fun buildVoltage(ctx: Context, intent: Intent): AnnotatedString {
+        val voltageMv: Int = extra(intent, BatteryManager.EXTRA_VOLTAGE)
+        return AnnotatedString(
+            if (voltageMv >= 0) {
+                "%.3f V".format(tongue[C.CASE_FOCUS], voltageMv / 1000.0)
             } else {
-                ctx.getString(R.string.celsius_format).format(tongue[C.CASE_FOCUS], celsius)
+                ctx.getString(R.string.unavailable)
             }
-        } else {
-            ctx.getString(R.string.unavailable)
-        }
-    )
+        )
+    }
 
-    fun buildEnergyCounter(ctx: Context, energy: Long) = AnnotatedString(
-        if (energy != Long.MIN_VALUE) {
-            "$energy nWh"
-        } else {
-            ctx.getString(R.string.unavailable)
-        }
-    )
+    fun buildTemperature(ctx: Context, intent: Intent): AnnotatedString {
+        val temp: Int = extra(intent, BatteryManager.EXTRA_TEMPERATURE)
+        return AnnotatedString(
+            if (temp >= 0) {
+                val celsius = temp / 10.0
+                val unit = LocalePreferences.getTemperatureUnit()
+                if (unit == LocalePreferences.TemperatureUnit.FAHRENHEIT) {
+                    val fahrenheit = (celsius * 1.8) + 32.0
+                    ctx.getString(R.string.fahrenheit_format)
+                        .format(tongue[C.CASE_FOCUS], fahrenheit)
+                } else {
+                    ctx.getString(R.string.celsius_format).format(tongue[C.CASE_FOCUS], celsius)
+                }
+            } else {
+                ctx.getString(R.string.unavailable)
+            }
+        )
+    }
+
+    fun buildEnergyCounter(ctx: Context, manager: BatteryManager): AnnotatedString {
+        val energy: Long = manager.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER)
+        return AnnotatedString(
+            if (energy != Long.MIN_VALUE) {
+                "$energy nWh"
+            } else {
+                ctx.getString(R.string.unavailable)
+            }
+        )
+    }
 
     fun buildChargeCounter(ctx: Context, manager: BatteryManager) = AnnotatedString(property(ctx, manager, BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER) + " µAh")
 

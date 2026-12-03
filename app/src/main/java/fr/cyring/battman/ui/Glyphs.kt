@@ -132,7 +132,7 @@ fun rememberSingleInlineIcon(
 @Composable
 fun buildSingleGlyphLabel(
     glyphId: String,
-    altId: String = " ",
+    alt: String = " ",
     icon: ImageVector,
     size: TextUnit = 1.em,
     rotation: Float = 0f,
@@ -140,7 +140,7 @@ fun buildSingleGlyphLabel(
     contentDescription: String? = null
 ): InlineLabel {
     val text = buildAnnotatedString {
-        appendInlineIcon(glyphId, alternateText = altId)
+        appendInlineIcon(glyphId, alternateText = alt)
     }
     val inlineContent = rememberSingleInlineIcon(
         id = glyphId,

@@ -541,7 +541,7 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                     row.value.isEmpty() -> {
                         val glyphLabel = buildSingleGlyphLabel(
                             glyphId = row.label,
-                            altId = row.altId?.let { stringResource(it) } ?: " ",
+                            alt = row.alt?.let { stringResource(it) } ?: " ",
                             icon = glyphVectorFor(row.label)
                         )
                         Row(

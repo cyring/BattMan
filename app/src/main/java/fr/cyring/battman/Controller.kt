@@ -24,9 +24,11 @@ import fr.cyring.battman.bluetooth.BluetoothMonitor
 import fr.cyring.battman.camera.FlashlightMonitor
 import fr.cyring.battman.location.LocationMonitor
 import fr.cyring.battman.network.NetworkMonitor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -110,13 +112,18 @@ class Controller(application: Application) : AndroidViewModel(application) {
     }
 
     fun buildData(context: Context) {
-
+        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        val intent: Intent? = context.registerReceiver(null, filter)
+        // Launches a coroutine to probe AI
         viewModelScope.launch {
-            aiMonitor.probeComponents()
+            withContext(Dispatchers.IO) {
+                aiMonitor.probeComponents()
+            }
         }
 
         report = Diagnostics.buildReport(
             context,
+            intent,
             powerManager,
             timeTracker,
             batteryMonitor,
@@ -132,19 +139,20 @@ class Controller(application: Application) : AndroidViewModel(application) {
 
     fun refreshData(context: Context) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-        @Suppress("DEPRECATION")
         val intent: Intent? = context.registerReceiver(null, filter)
         if (intent != null) {
-
+            // Launches a coroutine to probe AI
             viewModelScope.launch {
-                aiMonitor.probeComponents()
+                withContext(Dispatchers.IO) {
+                    aiMonitor.probeComponents()
+                }
             }
 
             Diagnostics.updateReport(
                 context,
+                intent,
                 powerManager,
                 timeTracker,
-                intent,
                 batteryMonitor,
                 flashlightMonitor,
                 audioMonitor,
