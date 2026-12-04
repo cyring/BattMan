@@ -43,8 +43,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.text.style.TextAlign
@@ -97,7 +95,6 @@ import fr.cyring.battman.ui.theme.BattManTheme
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import java.util.Locale
-import androidx.core.text.layoutDirection
 
 const val REPORT_LEFT: Int = 0
 const val REPORT_RIGHT: Int = 1
@@ -588,12 +585,7 @@ class MainActivity : ComponentActivity() {
                                     horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    val localeDir: Int = tongue[C.CASE_FOCUS].layoutDirection
-                                    val isRtl: Boolean = (LocalLayoutDirection.current == LayoutDirection.Rtl) ||
-                                            (localeDir == android.view.View.LAYOUT_DIRECTION_RTL)
-                                    val orderedStages = if (isRtl) stageDefinitions.asReversed() else stageDefinitions
-
-                                    for ((bit, glyphId) in orderedStages) {
+                                    for ((bit, glyphId) in stageDefinitions) {
                                         val isDone: Boolean = stageMask.hasStage(bit)
                                         val alpha by animateFloatAsState(
                                             targetValue = if (isDone) 1f else 0.15f,
