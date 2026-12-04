@@ -46,6 +46,8 @@ data class ReportRow(
 
 lateinit var deepRow: Array<ReportRow>
 
+fun isDeepRowInitialized(): Boolean = ::deepRow.isInitialized
+
 object Diagnostics {
     fun buildSystemInfo(): String {
         return "${Build.MANUFACTURER} ${Build.MODEL} - Android ${Build.VERSION.RELEASE} - API ${Build.VERSION.SDK_INT}"

@@ -64,7 +64,7 @@ fun BatteryHeader(
         }
         IconButton(
             onClick = {
-                controller.refreshData(context)
+                controller.refreshReport(context)
             }
         ) {
             Icon(

@@ -9,7 +9,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -21,7 +25,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.HorizontalDivider
@@ -30,11 +36,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.text.style.TextAlign
@@ -52,6 +62,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -85,6 +97,7 @@ import fr.cyring.battman.ui.theme.BattManTheme
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import java.util.Locale
+import androidx.core.text.layoutDirection
 
 const val REPORT_LEFT: Int = 0
 const val REPORT_RIGHT: Int = 1
@@ -326,11 +339,180 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        setContent {
-            val fontConfig: CentralFont = centralFont(controller.fontSizeMode)
+        @Composable
+        fun makeScaffold(drawerState: DrawerState,
+                         fontConfig: CentralFont)
+        {
             val report = controller.report
             val batteryPercent = BatteryMonitor.batteryPercent
             val sysInfo = Diagnostics.buildSystemInfo()
+            val coroutineScope = rememberCoroutineScope()
+
+            Scaffold(
+                modifier = Modifier.fillMaxSize()
+            ) { innerPadding ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(16.dp, 0.dp)
+                ) {
+                    BatteryHeader(
+                        this@MainActivity,
+                        controller = controller,
+                        fontConfig = fontConfig,
+                        onOpenDrawer = {
+                            coroutineScope.launch { drawerState.open() }
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.25f))
+
+                    // Management rules
+                    val centralColor = centralColor()
+                    val levelColor: Color
+                    var signColor: Color
+                    val signText: AnnotatedString
+
+                    if (batteryPercent > BatteryMonitor.batteryAlertThreshold) {
+                        levelColor = centralColor.nominal.level
+                        signColor = centralColor.nominal.sign
+                    } else {
+                        levelColor = centralColor.issue.level
+                        signColor = centralColor.issue.sign
+                    }
+                    if (BatteryMonitor.predictionMs > 0L) {
+                        val formattedDuration = BatteryMonitor.predictionMs.milliseconds.toComponents { d, h, m, _, _ -> if (d > 0) stringResource(R.string.duration_d_h_str_format, d, h) else if (h > 0) stringResource(R.string.duration_h_m_str_format, h, m) else stringResource(R.string.duration_m_str_format, m) }
+                        signText = buildAnnotatedString {
+                            appendInlineIcon(IG.ARROW_DOWN, alternateText = "v")
+                            append(' ')
+                            append(formattedDuration)
+                        }
+                    } else if (BatteryMonitor.timeRemainingMs > 0L) {
+                        signColor = MaterialTheme.colorScheme.secondary
+                        val formattedDuration = BatteryMonitor.timeRemainingMs.milliseconds.toComponents { d, h, m, _, _ -> if (d > 0) stringResource(R.string.duration_d_h_str_format, d, h) else if (h > 0) stringResource(R.string.duration_h_m_str_format, h, m) else stringResource(R.string.duration_m_str_format, m) }
+                        signText = buildAnnotatedString {
+                            appendInlineIcon(IG.ARROW_UP, alternateText = "^")
+                            append(' ')
+                            append(formattedDuration)
+                        }
+                    } else {
+                        signText = AnnotatedString("")
+                    }
+
+                    Row(
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom
+                    )
+                    {
+                        Text(
+                            text = signText,
+                            inlineContent = rememberInlineGlyphContent(tint = signColor),
+                            color = signColor,
+                            style = TextStyle(fontSize = 24.sp),
+                            modifier = Modifier.padding(start = 16.dp, bottom = 16.dp),
+                        )
+                        Text(
+                            text = buildAnnotatedString {
+                                append(batteryPercent.toString())
+                                withStyle(style = SpanStyle(fontSize = 24.sp)) {
+                                    append("%")
+                                }
+                            },
+                            style = MaterialTheme.typography.displayLarge,
+                            textAlign = TextAlign.Right,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(end = 16.dp),
+                            color = levelColor
+                        )
+                    }
+
+                    BoxWithConstraints(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(fontConfig.lineHeight)
+                            .background(
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(batteryPercent / 100f)
+                                .background(
+                                    color = levelColor,
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                        )
+
+                        if (BatteryMonitor.batteryAlertThreshold > 0) {
+                            val markerSize = fontConfig.lineHeight * 0.4f
+                            val fraction = BatteryMonitor.batteryAlertThreshold / 100f
+                            val markerOffset = (maxWidth * fraction) - (markerSize / 2)
+
+                            Box(
+                                modifier = Modifier
+                                    .size(markerSize)
+                                    .align(Alignment.CenterStart)
+                                    .offset(x = markerOffset)
+                                    .background(
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        shape = CircleShape
+                                    )
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.75f))
+
+                    var isRefreshing by remember { mutableStateOf(false) }
+
+                    PullToRefreshBox(
+                        isRefreshing = isRefreshing,
+                        onRefresh = {
+                            isRefreshing = true
+                            coroutineScope.launch {
+                                controller.refreshReport(this@MainActivity)
+                                isRefreshing = false
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) {
+                        DiagnosticsReport(fontConfig, rows = report, modifier = Modifier.fillMaxWidth())
+                    }
+                    Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.5f))
+
+                    // Quarter-width centered separator line
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        HorizontalDivider(
+                            modifier = Modifier.fillMaxWidth(0.25f),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.5f))
+
+                    Text(
+                        text = sysInfo,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.outline,
+                        style = fontConfig.sysInfoStyle,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+
+        setContent {
+            val fontConfig: CentralFont = centralFont(controller.fontSizeMode)
             val themeMode = controller.themeMode
 
             val darkTheme = when (themeMode) {
@@ -349,174 +531,89 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-                val coroutineScope = rememberCoroutineScope()
+                val drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
-                NavigationDrawer(
-                    controller = controller,
-                    drawerState = drawerState,
-                    batteryMonitor = batteryMonitor,
-                    onPushDialog = { dialog -> dialogStack.add(dialog) }
-                ) {
-                    Scaffold(
-                        modifier = Modifier.fillMaxSize()
-                    ) { innerPadding ->
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPadding)
-                                .padding(16.dp, 0.dp)
+                val stageDefinitions = remember {
+                    listOf(
+                        C.STAGE.CTRL to IG.GEAR,
+                        C.STAGE.THM to IG.DISPLAY,
+                        C.STAGE.DATA to IG.CALC
+                    )
+                }
+                val requiredMask: Long = remember(stageDefinitions) {
+                    stageDefinitions.fold(0L) { acc, (bit, _) -> acc.withStage(bit) }
+                }
+                var stageMask: Long by remember { mutableLongStateOf(0L) }
+                val allStagesDone: Boolean = (stageMask and requiredMask) == requiredMask
+
+                LaunchedEffect(Unit) {
+                    var nextMask: Long = stageMask
+                    nextMask = nextMask.withStage(C.STAGE.CTRL)
+                    stageMask = nextMask
+
+                    withFrameNanos { }
+                    nextMask = nextMask.withStage(C.STAGE.THM)
+                    stageMask = nextMask
+
+                    controller.refreshReport(this@MainActivity)
+                    nextMask = nextMask.withStage(C.STAGE.DATA)
+                    stageMask = nextMask
+                }
+
+                Box(modifier = Modifier.fillMaxSize()) {
+                    if (allStagesDone == true) {
+                        NavigationDrawer(
+                            controller = controller,
+                            drawerState = drawerState,
+                            batteryMonitor = batteryMonitor,
+                            onPushDialog = { dialog -> dialogStack.add(dialog) }
                         ) {
-                            BatteryHeader(
-                                this@MainActivity,
-                                controller = controller,
-                                fontConfig = fontConfig,
-                                onOpenDrawer = {
-                                    coroutineScope.launch { drawerState.open() }
-                                }
-                            )
+                            makeScaffold(drawerState, fontConfig)
+                        }
+                    }
 
-                            Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.25f))
-
-                            // Management rules
-                            val centralColor = centralColor()
-                            val levelColor: Color
-                            var signColor: Color
-                            val signText: AnnotatedString
-
-                            if (batteryPercent > BatteryMonitor.batteryAlertThreshold) {
-                                levelColor = centralColor.nominal.level
-                                signColor = centralColor.nominal.sign
-                            } else {
-                                levelColor = centralColor.issue.level
-                                signColor = centralColor.issue.sign
-                            }
-                            if (BatteryMonitor.predictionMs > 0L) {
-                                val formattedDuration = BatteryMonitor.predictionMs.milliseconds.toComponents { d, h, m, _, _ -> if (d > 0) stringResource(R.string.duration_d_h_str_format, d, h) else if (h > 0) stringResource(R.string.duration_h_m_str_format, h, m) else stringResource(R.string.duration_m_str_format, m) }
-                                signText = buildAnnotatedString {
-                                    appendInlineIcon(IG.ARROW_DOWN, alternateText = "v")
-                                    append(' ')
-                                    append(formattedDuration)
-                                }
-                            } else if (BatteryMonitor.timeRemainingMs > 0L) {
-                                signColor = MaterialTheme.colorScheme.secondary
-                                val formattedDuration = BatteryMonitor.timeRemainingMs.milliseconds.toComponents { d, h, m, _, _ -> if (d > 0) stringResource(R.string.duration_d_h_str_format, d, h) else if (h > 0) stringResource(R.string.duration_h_m_str_format, h, m) else stringResource(R.string.duration_m_str_format, m) }
-                                signText = buildAnnotatedString {
-                                    appendInlineIcon(IG.ARROW_UP, alternateText = "^")
-                                    append(' ')
-                                    append(formattedDuration)
-                                }
-                            } else {
-                                signText = AnnotatedString("")
-                            }
-
-                            Row(
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.Bottom
-                            )
-                            {
-                                Text(
-                                    text = signText,
-                                    inlineContent = rememberInlineGlyphContent(tint = signColor),
-                                    color = signColor,
-                                    style = TextStyle(fontSize = 24.sp),
-                                    modifier = Modifier.padding(start = 16.dp, bottom = 16.dp),
-                                )
-                                Text(
-                                    text = buildAnnotatedString {
-                                        append(batteryPercent.toString())
-                                        withStyle(style = SpanStyle(fontSize = 24.sp)) {
-                                            append("%")
-                                        }
-                                    },
-                                    style = MaterialTheme.typography.displayLarge,
-                                    textAlign = TextAlign.Right,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(end = 16.dp),
-                                    color = levelColor
-                                )
-                            }
-
-                            BoxWithConstraints(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(fontConfig.lineHeight)
-                                    .background(
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        shape = RoundedCornerShape(8.dp)
-                                    )
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .fillMaxWidth(batteryPercent / 100f)
-                                        .background(
-                                            color = levelColor,
-                                            shape = RoundedCornerShape(8.dp)
-                                        )
-                                )
-
-                                if (BatteryMonitor.batteryAlertThreshold > 0) {
-                                    val markerSize = fontConfig.lineHeight * 0.4f
-                                    val fraction = BatteryMonitor.batteryAlertThreshold / 100f
-                                    val markerOffset = (maxWidth * fraction) - (markerSize / 2)
-
-                                    Box(
-                                        modifier = Modifier
-                                            .size(markerSize)
-                                            .align(Alignment.CenterStart)
-                                            .offset(x = markerOffset)
-                                            .background(
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                shape = CircleShape
-                                            )
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.75f))
-
-                            var isRefreshing by remember { mutableStateOf(false) }
-
-                            PullToRefreshBox(
-                                isRefreshing = isRefreshing,
-                                onRefresh = {
-                                    isRefreshing = true
-                                    coroutineScope.launch {
-                                        controller.refreshData(this@MainActivity)
-                                        isRefreshing = false
-                                    }
-                                },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth()
-                            ) {
-                                DiagnosticsReport(fontConfig, rows = report, modifier = Modifier.fillMaxWidth())
-                            }
-                            Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.5f))
-
-                            // Quarter-width centered separator line
+                    AnimatedVisibility(
+                        visible = allStagesDone == false,
+                        exit = fadeOut(animationSpec = tween(durationMillis = 1400))
+                    ) {
+                        Surface(
+                            modifier = Modifier.fillMaxSize(),
+                            color = MaterialTheme.colorScheme.background
+                        ) {
                             Box(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
-                                HorizontalDivider(
-                                    modifier = Modifier.fillMaxWidth(0.25f),
-                                    color = MaterialTheme.colorScheme.outlineVariant
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.5f))
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    val localeDir: Int = tongue[C.CASE_FOCUS].layoutDirection
+                                    val isRtl: Boolean = (LocalLayoutDirection.current == LayoutDirection.Rtl) ||
+                                            (localeDir == android.view.View.LAYOUT_DIRECTION_RTL)
+                                    val orderedStages = if (isRtl) stageDefinitions.asReversed() else stageDefinitions
 
-                            Text(
-                                text = sysInfo,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.outline,
-                                style = fontConfig.sysInfoStyle,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                                    for ((bit, glyphId) in orderedStages) {
+                                        val isDone: Boolean = stageMask.hasStage(bit)
+                                        val alpha by animateFloatAsState(
+                                            targetValue = if (isDone) 1f else 0.15f,
+                                            animationSpec = tween(durationMillis = 450),
+                                            label = "stageAlpha_$bit"
+                                        )
+                                        val glyph = buildSingleGlyphLabel(
+                                            glyphId = glyphId,
+                                            alt = glyphId,
+                                            icon = glyphVectorFor(glyphId)
+                                        )
+                                        Text(
+                                            text = glyph.text,
+                                            inlineContent = glyph.inlineContent,
+                                            style = fontConfig.appStyle.title,
+                                            modifier = Modifier.graphicsLayer { this.alpha = alpha }
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }

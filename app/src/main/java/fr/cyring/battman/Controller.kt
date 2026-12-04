@@ -92,8 +92,6 @@ class Controller(application: Application) : AndroidViewModel(application) {
         RuleStore.init(context)
         // Initialize the Battery monitoring
         batteryMonitor = BatteryMonitor(appContext, tongue)
-        // Create the first full Diagnostics Report
-        buildData(context)
         // Reactive observer: automatically manages the foreground loop when CASE_FOCUS settings change
         viewModelScope.launch {
             snapshotFlow { autoRefresh[C.CASE_FOCUS] to refreshTime[C.CASE_FOCUS] }
@@ -103,7 +101,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
                         refreshJob = viewModelScope.launch {
                             while (true) {
                                 delay(time.milliseconds)
-                                refreshData(context)
+                                refreshReport(context)
                             }
                         }
                     }
@@ -111,7 +109,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun buildData(context: Context) {
+    private fun buildReportData(context: Context) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val intent: Intent? = context.registerReceiver(null, filter)
         // Launches a coroutine to probe AI
@@ -137,7 +135,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    fun refreshData(context: Context) {
+    private fun updateReportData(context: Context) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val intent: Intent? = context.registerReceiver(null, filter)
         if (intent != null) {
@@ -164,6 +162,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
             )
         }
     }
+
+    fun refreshReport(context: Context) = if (!isDeepRowInitialized() || report.isEmpty()) buildReportData(context) else updateReportData(context)
 
     fun updateAutoRefresh(idx: Int, enabled: Boolean, time: Long) {
         val config = RefreshCase.entries[idx]
@@ -220,7 +220,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
             timeTracker.screenOffStartedAt = 0L
         }
 
-        refreshData(context)
+        refreshReport(context)
     }
 
     fun startTorchMonitoring() {
