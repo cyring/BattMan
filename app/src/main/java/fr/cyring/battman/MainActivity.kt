@@ -94,7 +94,6 @@ import fr.cyring.battman.ui.rememberInlineGlyphContent
 import fr.cyring.battman.ui.theme.BattManTheme
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
-import java.util.Locale
 
 const val REPORT_LEFT: Int = 0
 const val REPORT_RIGHT: Int = 1
@@ -265,16 +264,12 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
 }
 
 class MainActivity : ComponentActivity() {
-    var tongue: Array<Locale> = arrayOf(Locale.ENGLISH, Locale.ENGLISH)
-
     private val controller: Controller by viewModels()
-    private val batteryMonitor by lazy { BatteryMonitor(application, tongue) }
+    private val batteryMonitor by lazy { BatteryMonitor(application, controller) }
     private val batteryEventReceiver = BatteryEventReceiver()
 
     override fun onPause() {
         super.onPause()
-
-        tongue[C.CASE_AWAY] = currentLocale(resources.configuration)
 
         controller.onScreenPaused(this)
 
@@ -295,11 +290,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
 
-        tongue[C.CASE_FOCUS] = currentLocale(resources.configuration)
-
         controller.onScreenResumed(this)
-
-        tongue[C.CASE_AWAY] = tongue[C.CASE_FOCUS]
 
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED)
@@ -325,10 +316,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        tongue[C.CASE_FOCUS] = currentLocale(resources.configuration)
-        tongue[C.CASE_AWAY] = tongue[C.CASE_FOCUS]
-
-        controller.init(this, tongue)
+        controller.init(this, resources.configuration)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {

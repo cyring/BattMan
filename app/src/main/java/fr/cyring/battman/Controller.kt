@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.os.PowerManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,13 +25,13 @@ import fr.cyring.battman.bluetooth.BluetoothMonitor
 import fr.cyring.battman.camera.FlashlightMonitor
 import fr.cyring.battman.location.LocationMonitor
 import fr.cyring.battman.network.NetworkMonitor
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
-import kotlin.time.Duration.Companion.milliseconds
 
 enum class RefreshCase(
     val prefKey: String,
@@ -58,6 +59,10 @@ class Controller(application: Application) : AndroidViewModel(application) {
     private val airplaneMonitor = AirplaneMonitor(application)
     private val networkMonitor = NetworkMonitor(application)
     private val aiMonitor = AiMonitor(application)
+
+    private var tongue: Array<Locale> = arrayOf(Locale.ENGLISH, Locale.ENGLISH)
+
+    fun getTongue(case: Int): Locale = tongue[case]
 
     companion object {
         var userShutdown = false
@@ -87,11 +92,13 @@ class Controller(application: Application) : AndroidViewModel(application) {
 
     private var refreshJob: Job? = null
 
-    fun init(context: Context, tongue: Array<Locale>) {
+    fun init(context: Context, configuration: Configuration) {
+        // Initialize tongue from System query
+        tongue[C.CASE_FOCUS] = currentLocale(configuration)
         // Initialize the store of default rule expressions
         RuleStore.init(context)
         // Initialize the Battery monitoring
-        batteryMonitor = BatteryMonitor(appContext, tongue)
+        batteryMonitor = BatteryMonitor(appContext, this)
         // Reactive observer: automatically manages the foreground loop when CASE_FOCUS settings change
         viewModelScope.launch {
             snapshotFlow { autoRefresh[C.CASE_FOCUS] to refreshTime[C.CASE_FOCUS] }
@@ -163,7 +170,13 @@ class Controller(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun refreshReport(context: Context) = if (!isDeepRowInitialized() || report.isEmpty()) buildReportData(context) else updateReportData(context)
+    fun refreshReport(context: Context, rebuild: Boolean = false) {
+        if (isDeepRowInitialized() == false || report.isEmpty() == true || rebuild == true) {
+            buildReportData(context)
+        } else {
+            updateReportData(context)
+        }
+    }
 
     fun updateAutoRefresh(idx: Int, enabled: Boolean, time: Long) {
         val config = RefreshCase.entries[idx]
@@ -194,6 +207,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
     }
 
     fun onScreenPaused(context: Context) {
+        tongue[C.CASE_AWAY] = currentLocale(context.resources.configuration)
+
         if (powerManager?.isInteractive == false && timeTracker.screenOffStartedAt == 0L) {
             timeTracker.screenOffStartedAt = System.currentTimeMillis()
         }
@@ -208,6 +223,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
     }
 
     fun onScreenResumed(context: Context) {
+        tongue[C.CASE_FOCUS] = currentLocale(context.resources.configuration)
+
         BatteryAlertWorker.cancel(context)
 
         val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -220,7 +237,9 @@ class Controller(application: Application) : AndroidViewModel(application) {
             timeTracker.screenOffStartedAt = 0L
         }
 
-        refreshReport(context)
+        refreshReport(context, tongue[C.CASE_AWAY].language != tongue[C.CASE_FOCUS].language)
+
+        tongue[C.CASE_AWAY] = tongue[C.CASE_FOCUS]
     }
 
     fun startTorchMonitoring() {

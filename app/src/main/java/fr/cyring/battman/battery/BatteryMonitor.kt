@@ -14,13 +14,13 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.core.text.util.LocalePreferences
 import fr.cyring.battman.C
+import fr.cyring.battman.Controller
 import fr.cyring.battman.R
 import fr.cyring.battman.Preferences
 import fr.cyring.battman.waitingStyle
 import fr.cyring.battman.ui.appendInlineIcon
 import fr.cyring.battman.ui.IG
 import java.util.Date
-import java.util.Locale
 import java.util.TimeZone
 import kotlin.Int
 import kotlin.time.Duration.Companion.milliseconds
@@ -43,7 +43,7 @@ object BatteryTrendMask {
     const val STATE_RESUMED = 1 shl 9           // Bit 9  (0b00000000000000000000001000000000)
 }
 
-class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
+class BatteryMonitor(context: Context, private val controller: Controller) {
     private val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
 
     private fun extra(intent: Intent, key: String, default: Int = -1) = intent.getIntExtra(key, default)
@@ -255,7 +255,7 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
         val voltageMv: Int = extra(intent, BatteryManager.EXTRA_VOLTAGE)
         return AnnotatedString(
             if (voltageMv >= 0) {
-                "%.3f V".format(tongue[C.CASE_FOCUS], voltageMv / 1000.0)
+                "%.3f V".format(controller.getTongue(C.CASE_FOCUS), voltageMv / 1000.0)
             } else {
                 ctx.getString(R.string.unavailable)
             }
@@ -271,9 +271,9 @@ class BatteryMonitor(context: Context, private val tongue: Array<Locale>) {
                 if (unit == LocalePreferences.TemperatureUnit.FAHRENHEIT) {
                     val fahrenheit = (celsius * 1.8) + 32.0
                     ctx.getString(R.string.fahrenheit_format)
-                        .format(tongue[C.CASE_FOCUS], fahrenheit)
+                        .format(controller.getTongue(C.CASE_FOCUS), fahrenheit)
                 } else {
-                    ctx.getString(R.string.celsius_format).format(tongue[C.CASE_FOCUS], celsius)
+                    ctx.getString(R.string.celsius_format).format(controller.getTongue(C.CASE_FOCUS), celsius)
                 }
             } else {
                 ctx.getString(R.string.unavailable)
