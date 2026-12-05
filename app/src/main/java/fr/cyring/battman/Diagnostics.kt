@@ -49,8 +49,9 @@ lateinit var deepRow: Array<ReportRow>
 fun isDeepRowInitialized(): Boolean = ::deepRow.isInitialized
 
 object Diagnostics {
-    fun buildSystemInfo(): String {
-        return "${Build.MANUFACTURER} ${Build.MODEL} - Android ${Build.VERSION.RELEASE} - API ${Build.VERSION.SDK_INT}"
+    fun buildSystemInfo(): String = buildString {
+        append ("${Build.MANUFACTURER} ${Build.MODEL} - Android ${Build.VERSION.RELEASE} - API ${Build.VERSION.SDK_INT}")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) append (" - SoC ${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}")
     }
 
     fun updateReport(

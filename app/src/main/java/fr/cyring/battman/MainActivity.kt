@@ -490,7 +490,13 @@ class MainActivity : ComponentActivity() {
                         color = MaterialTheme.colorScheme.outline,
                         style = fontConfig.sysInfoStyle,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .basicMarquee(
+                                animationMode = MarqueeAnimationMode.Immediately,
+                                iterations = Int.MAX_VALUE,
+                                initialDelayMillis = 3500
+                            )
                     )
                 }
             }
