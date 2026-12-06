@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -582,9 +583,7 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                                 }
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(fontConfig.lineHeight * 1.75f),
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
@@ -593,6 +592,7 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                                     modifier = Modifier.weight(1.5f),
                                     maxLines = 1,
                                     softWrap = false,
+                                    lineHeight = 1.75.em,
                                     autoSize = TextAutoSize.StepBased(
                                         minFontSize = fontConfig.minReportFontSize[REPORT_LEFT],
                                         maxFontSize = fontConfig.reportStyle.fontSize
@@ -607,6 +607,7 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                                     textAlign = TextAlign.Start,
                                     maxLines = 1,
                                     softWrap = false,
+                                    lineHeight = 1.75.em,
                                     autoSize = TextAutoSize.StepBased(
                                         minFontSize = fontConfig.minReportFontSize[REPORT_RIGHT],
                                         maxFontSize = fontConfig.reportStyle.fontSize
