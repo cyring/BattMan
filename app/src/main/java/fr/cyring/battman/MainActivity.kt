@@ -9,11 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -25,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
@@ -36,13 +31,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.text.style.TextAlign
@@ -60,8 +53,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -81,6 +72,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import fr.cyring.battman.CentralColor.AlertBattery
 import fr.cyring.battman.battery.BatteryEventReceiver
 import fr.cyring.battman.battery.BatteryMonitor
+import fr.cyring.battman.ui.BootSplash
 import fr.cyring.battman.ui.IG
 import fr.cyring.battman.ui.appendInlineIcon
 import fr.cyring.battman.ui.buildSingleGlyphLabel
@@ -514,6 +506,8 @@ class MainActivity : ComponentActivity() {
 
             val dialogStack = remember { mutableStateListOf<BasicDialog>() }
 
+            val bootSplash = BootSplash()
+
             BattManTheme(darkTheme = darkTheme) {
                 dialogStack.forEach { dialog ->
                     dialog.Render(
@@ -524,35 +518,8 @@ class MainActivity : ComponentActivity() {
 
                 val drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
-                val stageDefinitions = remember {
-                    listOf(
-                        C.STAGE.CTRL to IG.GEAR,
-                        C.STAGE.THM to IG.DISPLAY,
-                        C.STAGE.DATA to IG.CALC
-                    )
-                }
-                val requiredMask: Long = remember(stageDefinitions) {
-                    stageDefinitions.fold(0L) { acc, (bit, _) -> acc.withStage(bit) }
-                }
-                var stageMask: Long by remember { mutableLongStateOf(0L) }
-                val allStagesDone: Boolean = (stageMask and requiredMask) == requiredMask
-
-                LaunchedEffect(Unit) {
-                    var nextMask: Long = stageMask
-                    nextMask = nextMask.withStage(C.STAGE.CTRL)
-                    stageMask = nextMask
-
-                    withFrameNanos { }
-                    nextMask = nextMask.withStage(C.STAGE.THM)
-                    stageMask = nextMask
-
-                    controller.refreshReport(this@MainActivity)
-                    nextMask = nextMask.withStage(C.STAGE.DATA)
-                    stageMask = nextMask
-                }
-
                 Box(modifier = Modifier.fillMaxSize()) {
-                    if (allStagesDone == true) {
+                    bootSplash.Run {
                         NavigationDrawer(
                             controller = controller,
                             drawerState = drawerState,
@@ -560,46 +527,6 @@ class MainActivity : ComponentActivity() {
                             onPushDialog = { dialog -> dialogStack.add(dialog) }
                         ) {
                             makeScaffold(drawerState, fontConfig)
-                        }
-                    }
-
-                    AnimatedVisibility(
-                        visible = allStagesDone == false,
-                        exit = fadeOut(animationSpec = tween(durationMillis = 1400))
-                    ) {
-                        Surface(
-                            modifier = Modifier.fillMaxSize(),
-                            color = MaterialTheme.colorScheme.background
-                        ) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    for ((bit, glyphId) in stageDefinitions) {
-                                        val isDone: Boolean = stageMask.hasStage(bit)
-                                        val alpha by animateFloatAsState(
-                                            targetValue = if (isDone) 1f else 0.15f,
-                                            animationSpec = tween(durationMillis = 450),
-                                            label = "stageAlpha_$bit"
-                                        )
-                                        val glyph = buildSingleGlyphLabel(
-                                            glyphId = glyphId,
-                                            alt = glyphId,
-                                            icon = glyphVectorFor(glyphId)
-                                        )
-                                        Text(
-                                            text = glyph.text,
-                                            inlineContent = glyph.inlineContent,
-                                            style = fontConfig.appStyle.title,
-                                            modifier = Modifier.graphicsLayer { this.alpha = alpha }
-                                        )
-                                    }
-                                }
-                            }
                         }
                     }
                 }

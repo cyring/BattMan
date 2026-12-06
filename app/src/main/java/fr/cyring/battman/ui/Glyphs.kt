@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.em
 
 object IG {
     const val ZAP = "_ZAP_"
+    const val THEME = "_THEME_"
     const val ELECTRIC_PLUG = "_ELECTRIC_PLUG_"
     const val BATTERY = "_BATTERY_"
     const val DISPLAY = "_DISPLAY_"
@@ -50,6 +51,7 @@ object IG {
 
 fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.ZAP -> Icons.Default.Bolt
+    IG.THEME -> Icons.Default.Palette
     IG.ELECTRIC_PLUG -> Icons.Default.Power
     IG.BATTERY -> Icons.Default.BatteryChargingFull
     IG.DISPLAY -> Icons.Default.BrightnessHigh

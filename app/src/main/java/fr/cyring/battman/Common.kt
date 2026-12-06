@@ -93,29 +93,8 @@ object C {
     const val AI_VLM: Int = AI_NLP + 1
     const val AI_VOICE: Int = AI_VLM + 1
     const val DEEP_ROW_TAIL: Int = AI_VOICE + 1
-    // Boot Stages
-    object STAGE {
-        const val CTRL = 0
-        const val THM = CTRL + 1
-        const val DATA = THM + 1
-    }
 }
 
-fun Long.hasStage(bit: Int): Boolean = (this and (1L shl bit)) != 0L
-fun Long.withStage(bit: Int): Long = this or (1L shl bit)
-//TODO: Reserved fun Long.withoutStage(bit: Int): Long = this and (1L shl bit).inv()
-
-/*TODO: Reserved functions
-fun SharedPreferences.getLongInBounds(key: String, min: Long, max: Long, default: Long): Long {
-    val value = getLong(key, default)
-    return if (value in min..max) value else default
-}
-
-fun SharedPreferences.getIntInBounds(key: String, min: Int, max: Int, default: Int): Int {
-    val value = getInt(key, default)
-    return if (value in min..max) value else default
-}
-*/
 fun currentLocale(cfg: Configuration): Locale {
     return if (cfg.locales.isEmpty == false) {
         cfg.locales[0]
