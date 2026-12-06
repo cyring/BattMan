@@ -520,7 +520,7 @@ class MainActivity : ComponentActivity() {
                 val drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
                 Box(modifier = Modifier.fillMaxSize()) {
-                    bootSplash.Run {
+                    bootSplash.Run(fadeDurationMs = 2700) {
                         NavigationDrawer(
                             controller = controller,
                             drawerState = drawerState,
