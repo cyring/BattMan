@@ -72,6 +72,7 @@ object C {
     const val NIGHT_LT: Int = DARK_MOD + 1
     const val TOUCH: Int = NIGHT_LT + 1
     const val SMOOTH: Int = TOUCH + 1
+    @Suppress("SpellCheckingInspection")
     const val DISP_RES: Int = SMOOTH + 1
     const val DENSITY: Int = DISP_RES + 1
     const val TIMEOUT: Int = DENSITY + 1
@@ -92,7 +93,11 @@ object C {
     const val AI_NLP: Int = AI_INPUT + 1
     const val AI_VLM: Int = AI_NLP + 1
     const val AI_VOICE: Int = AI_VLM + 1
-    const val DEEP_ROW_TAIL: Int = AI_VOICE + 1
+    const val XIAO_AS: Int = AI_VOICE + 1
+    const val XIAO_INPUT: Int = XIAO_AS + 1
+    const val XIAO_NLP: Int = XIAO_INPUT + 1
+    const val XIAO_VOICE: Int = XIAO_NLP + 1
+    const val DEEP_ROW_TAIL: Int = XIAO_VOICE + 1
 }
 
 fun currentLocale(cfg: Configuration): Locale {

@@ -15,6 +15,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import fr.cyring.battman.ai.AiMonitor
+import fr.cyring.battman.ai.XiaoAiMonitor
 import fr.cyring.battman.airplane.AirplaneMonitor
 import fr.cyring.battman.audio.AudioMonitor
 import fr.cyring.battman.battery.BatteryAlertWorker
@@ -59,6 +60,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
     private val airplaneMonitor = AirplaneMonitor(application)
     private val networkMonitor = NetworkMonitor(application)
     private val aiMonitor = AiMonitor(application)
+    private val xiaoAiMonitor = XiaoAiMonitor(application)
 
     private var tongue: Array<Locale> = arrayOf(Locale.ENGLISH, Locale.ENGLISH)
 
@@ -99,6 +101,17 @@ class Controller(application: Application) : AndroidViewModel(application) {
         RuleStore.init(context)
         // Initialize the Battery monitoring
         batteryMonitor = BatteryMonitor(appContext, this)
+        // Launch coroutines to probe AI implementations
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                aiMonitor.probeComponents()
+            }
+        }
+        viewModelScope.launch {
+            withContext(Dispatchers.Main) {
+                xiaoAiMonitor.probeComponents()
+            }
+        }
         // Reactive observer: automatically manages the foreground loop when CASE_FOCUS settings change
         viewModelScope.launch {
             snapshotFlow { autoRefresh[C.CASE_FOCUS] to refreshTime[C.CASE_FOCUS] }
@@ -119,12 +132,6 @@ class Controller(application: Application) : AndroidViewModel(application) {
     private fun buildReportData(context: Context) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val intent: Intent? = context.registerReceiver(null, filter)
-        // Launches a coroutine to probe AI
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                aiMonitor.probeComponents()
-            }
-        }
 
         report = Diagnostics.buildReport(
             context,
@@ -138,7 +145,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
             bluetoothMonitor,
             airplaneMonitor,
             networkMonitor,
-            aiMonitor
+            aiMonitor,
+            xiaoAiMonitor
         )
     }
 
@@ -146,13 +154,6 @@ class Controller(application: Application) : AndroidViewModel(application) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val intent: Intent? = context.registerReceiver(null, filter)
         if (intent != null) {
-            // Launches a coroutine to probe AI
-            viewModelScope.launch {
-                withContext(Dispatchers.IO) {
-                    aiMonitor.probeComponents()
-                }
-            }
-
             Diagnostics.updateReport(
                 context,
                 intent,
@@ -165,7 +166,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
                 bluetoothMonitor,
                 airplaneMonitor,
                 networkMonitor,
-                aiMonitor
+                aiMonitor,
+                xiaoAiMonitor
             )
         }
     }

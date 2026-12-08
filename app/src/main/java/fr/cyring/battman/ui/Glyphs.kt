@@ -47,6 +47,7 @@ object IG {
     const val CELLULAR = "_CELLULAR_"
     const val INTERNET = "_INTERNET_"
     const val AI = "_AI_"
+    const val XIAO = "_XIAO_"
 }
 
 fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
@@ -71,6 +72,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.CELLULAR -> Icons.Default.SignalCellular4Bar
     IG.INTERNET -> Icons.Default.Public
     IG.AI -> Icons.Default.AutoAwesome
+    IG.XIAO -> Icons.Default.Star
     else -> Icons.Default.Info
 }
 

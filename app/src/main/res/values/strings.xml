@@ -158,4 +158,8 @@
     <string name="ai_speech" translatable="false">AI Speech</string>
     <string name="ai_downloadable">Downloadable</string>
     <string name="ai_downloading">Downloading</string>
+    <string name="xiao_as" translatable="false">XIAO Assistant</string>
+    <string name="xiao_prompt" translatable="false">XIAO Input</string>
+    <string name="xiao_nlp" translatable="false">XIAO NLP</string>
+    <string name="xiao_speech" translatable="false">XIAO Speech</string>
 </resources>

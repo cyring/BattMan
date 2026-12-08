@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.AnnotatedString
 import fr.cyring.battman.Controller.TimeTracker
 import fr.cyring.battman.ai.AiMonitor
+import fr.cyring.battman.ai.XiaoAiMonitor
 import fr.cyring.battman.airplane.AirplaneMonitor
 import fr.cyring.battman.audio.AudioMonitor
 import fr.cyring.battman.battery.BatteryMonitor
@@ -25,6 +26,7 @@ import fr.cyring.battman.location.LocationMonitor
 import fr.cyring.battman.network.NetworkMonitor
 import fr.cyring.battman.ui.IG
 import java.time.Duration
+import kotlin.Int
 import kotlin.time.toKotlinDuration
 
 data class ReportRow(
@@ -66,7 +68,8 @@ object Diagnostics {
         bluetoothMonitor: BluetoothMonitor,
         airplaneMonitor: AirplaneMonitor,
         networkMonitor: NetworkMonitor,
-        aiMonitor: AiMonitor
+        aiMonitor: AiMonitor,
+        xiaoAiMonitor: XiaoAiMonitor
     ) {
         val batteryManager = context.getSystemService(
             Context.BATTERY_SERVICE
@@ -104,6 +107,11 @@ object Diagnostics {
         val aiNLP = aiMonitor.buildComponent(context, AiCapability.AI_NLP_CAP)
         val aiVLM = aiMonitor.buildComponent(context, AiCapability.AI_VLM_CAP)
         val aiSpeech = aiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
+
+        val xiaoAS = xiaoAiMonitor.buildComponent(context, AiCapability.AI_SA_CAP)
+        val xiaoInput = xiaoAiMonitor.buildComponent(context, AiCapability.AI_PROMPT_CAP)
+        val xiaoNLP = xiaoAiMonitor.buildComponent(context, AiCapability.AI_NLP_CAP)
+        val xiaoSpeech = xiaoAiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
         deepRow[C.LEVEL].setRule(batteryMonitor.ruleForLevel(context))
         deepRow[C.CYCLE].value = batteryMonitor.buildCycle(context, intent)
@@ -151,6 +159,10 @@ object Diagnostics {
         deepRow[C.AI_NLP].value = aiNLP
         deepRow[C.AI_VLM].value = aiVLM
         deepRow[C.AI_VOICE].value = aiSpeech
+        deepRow[C.XIAO_AS].value = xiaoAS
+        deepRow[C.XIAO_INPUT].value = xiaoInput
+        deepRow[C.XIAO_NLP].value = xiaoNLP
+        deepRow[C.XIAO_VOICE].value = xiaoSpeech
     }
 
     fun buildReport(
@@ -165,7 +177,8 @@ object Diagnostics {
         bluetoothMonitor: BluetoothMonitor,
         airplaneMonitor: AirplaneMonitor,
         networkMonitor: NetworkMonitor,
-        aiMonitor: AiMonitor
+        aiMonitor: AiMonitor,
+        xiaoAiMonitor: XiaoAiMonitor
     ): List<ReportRow> {
 
         if (intent == null) {
@@ -212,6 +225,11 @@ object Diagnostics {
         val aiNLP = aiMonitor.buildComponent(context, AiCapability.AI_NLP_CAP)
         val aiVLM = aiMonitor.buildComponent(context, AiCapability.AI_VLM_CAP)
         val aiSpeech = aiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
+
+        val xiaoAS = xiaoAiMonitor.buildComponent(context, AiCapability.AI_SA_CAP)
+        val xiaoInput = xiaoAiMonitor.buildComponent(context, AiCapability.AI_PROMPT_CAP)
+        val xiaoNLP = xiaoAiMonitor.buildComponent(context, AiCapability.AI_NLP_CAP)
+        val xiaoSpeech = xiaoAiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
         fun row(labelId: Int, value: AnnotatedString, altId: Int? = null, rule: Pair<String, Boolean?> = "" to null): ReportRow {
             val (expr, edit) = rule
@@ -266,7 +284,11 @@ object Diagnostics {
             /* AI_INPUT */  row(R.string.ai_prompt, aiPrompt),
             /* AI_NLP   */  row(R.string.ai_nlp, aiNLP),
             /* AI_VLM   */  row(R.string.ai_vlm, aiVLM),
-            /* AI_VOICE */  row(R.string.ai_speech, aiSpeech)
+            /* AI_VOICE */  row(R.string.ai_speech, aiSpeech),
+            /* XIAO_AS  */  row(R.string.xiao_as, xiaoAS),
+            /* XIAO_INPUT*/ row(R.string.xiao_prompt, xiaoInput),
+            /* XIAO_NLP */  row(R.string.xiao_nlp, xiaoNLP),
+            /* XIAO_VOICE*/ row(R.string.xiao_speech, xiaoSpeech)
         )
         return listOf(
             deepRow[C.LEVEL],
@@ -335,8 +357,14 @@ object Diagnostics {
             deepRow[C.AI_INPUT],
             deepRow[C.AI_NLP],
             deepRow[C.AI_VLM],
-            deepRow[C.AI_VOICE]
+            deepRow[C.AI_VOICE],
 
+            ReportRow(IG.XIAO, AnnotatedString(""), "", R.string._ai_),
+
+            deepRow[C.XIAO_AS],
+            deepRow[C.XIAO_INPUT],
+            deepRow[C.XIAO_NLP],
+            deepRow[C.XIAO_VOICE]
         )
     }
 }
