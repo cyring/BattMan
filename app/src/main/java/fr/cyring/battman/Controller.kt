@@ -171,7 +171,10 @@ class Controller(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshReport(context: Context, rebuild: Boolean = false) {
-        if (isDeepRowInitialized() == false || report.isEmpty() == true || rebuild == true) {
+        if (rebuild == true) {
+            report = emptyList()
+        }
+        if (isDeepRowInitialized() == false || report.isEmpty() == true) {
             buildReportData(context)
         } else {
             updateReportData(context)
