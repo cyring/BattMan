@@ -122,8 +122,8 @@ fun centralColor(): CentralColor {
             MaterialTheme.colorScheme.tertiary
         ),
         issue = AlertBattery(
-            MaterialTheme.colorScheme.inversePrimary,
-            MaterialTheme.colorScheme.inversePrimary
+            MaterialTheme.colorScheme.error,
+            MaterialTheme.colorScheme.onErrorContainer
         )
     )
 }

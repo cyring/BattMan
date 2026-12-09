@@ -91,18 +91,10 @@ data class DisplayInfo(
 
 object Display {
     fun collect(ctx: Context): DisplayInfo {
-        val displayManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            ctx.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
-        } else {
-            null
-        }
-        val defaultDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                displayManager?.getDisplay(Display.DEFAULT_DISPLAY)
-            } catch (_: Exception) {
-                null
-            }
-        } else {
+        val displayManager = ctx.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
+        val defaultDisplay = try {
+            displayManager?.getDisplay(Display.DEFAULT_DISPLAY)
+        } catch (_: Exception) {
             null
         }
 

@@ -113,7 +113,7 @@ object Diagnostics {
         val xiaoNLP = xiaoAiMonitor.buildComponent(context, AiCapability.AI_NLP_CAP)
         val xiaoSpeech = xiaoAiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
-        deepRow[C.LEVEL].setRule(batteryMonitor.ruleForLevel(context))
+        deepRow[C.LEVEL].value = batteryMonitor.buildLevel()
         deepRow[C.CYCLE].value = batteryMonitor.buildCycle(context, intent)
         deepRow[C.STATUS].value = status
         deepRow[C.HEALTH].value = batteryMonitor.buildHealth(context, intent)
