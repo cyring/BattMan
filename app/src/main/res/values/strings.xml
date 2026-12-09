@@ -162,4 +162,9 @@
     <string name="xiao_prompt" translatable="false">XIAO Input</string>
     <string name="xiao_nlp" translatable="false">XIAO NLP</string>
     <string name="xiao_speech" translatable="false">XIAO Speech</string>
+    <string name="bixby_as" translatable="false">Bixby Assistant</string>
+    <string name="bixby_prompt" translatable="false">Bixby Service</string>
+    <string name="bixby_nlp" translatable="false">Bixby Voice</string>
+    <string name="bixby_vlm" translatable="false">Bixby Vision</string>
+    <string name="bixby_speech" translatable="false">Bixby Speech</string>
 </resources>

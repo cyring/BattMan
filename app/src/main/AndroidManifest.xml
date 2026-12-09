@@ -9,8 +9,15 @@
 
     <queries>
         <package android:name="com.google.android.as" />
+        <!-- Xiaomi HyperOS / XIAO Ai -->
         <package android:name="com.miui.voiceassist" />
         <package android:name="com.xiaomi.mibrain.speech" />
+        <!-- Samsung Bixby -->
+        <package android:name="com.samsung.android.bixby.agent" />
+        <package android:name="com.samsung.android.bixby.service" />
+        <package android:name="com.samsung.android.bixby.wakeup" />
+        <package android:name="com.samsung.android.visionintelligence" />
+        <package android:name="com.samsung.SMT" />
     </queries>
 
     <application

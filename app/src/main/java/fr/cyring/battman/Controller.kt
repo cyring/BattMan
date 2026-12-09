@@ -15,6 +15,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import fr.cyring.battman.ai.AiMonitor
+import fr.cyring.battman.ai.BixbyMonitor
 import fr.cyring.battman.ai.XiaoAiMonitor
 import fr.cyring.battman.airplane.AirplaneMonitor
 import fr.cyring.battman.audio.AudioMonitor
@@ -61,6 +62,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
     private val networkMonitor = NetworkMonitor(application)
     private val aiMonitor = AiMonitor(application)
     private val xiaoAiMonitor = XiaoAiMonitor(application)
+    private val bixbyMonitor = BixbyMonitor(application)
 
     private var tongue: Array<Locale> = arrayOf(Locale.ENGLISH, Locale.ENGLISH)
 
@@ -110,6 +112,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             withContext(Dispatchers.Main) {
                 xiaoAiMonitor.probeComponents()
+                bixbyMonitor.probeComponents()
             }
         }
         // Reactive observer: automatically manages the foreground loop when CASE_FOCUS settings change
@@ -146,7 +149,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
             airplaneMonitor,
             networkMonitor,
             aiMonitor,
-            xiaoAiMonitor
+            xiaoAiMonitor,
+            bixbyMonitor
         )
     }
 
@@ -167,7 +171,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
                 airplaneMonitor,
                 networkMonitor,
                 aiMonitor,
-                xiaoAiMonitor
+                xiaoAiMonitor,
+                bixbyMonitor
             )
         }
     }

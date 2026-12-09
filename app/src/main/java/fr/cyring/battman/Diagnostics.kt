@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.AnnotatedString
 import fr.cyring.battman.Controller.TimeTracker
 import fr.cyring.battman.ai.AiMonitor
+import fr.cyring.battman.ai.BixbyMonitor
 import fr.cyring.battman.ai.XiaoAiMonitor
 import fr.cyring.battman.airplane.AirplaneMonitor
 import fr.cyring.battman.audio.AudioMonitor
@@ -69,7 +70,8 @@ object Diagnostics {
         airplaneMonitor: AirplaneMonitor,
         networkMonitor: NetworkMonitor,
         aiMonitor: AiMonitor,
-        xiaoAiMonitor: XiaoAiMonitor
+        xiaoAiMonitor: XiaoAiMonitor,
+        bixbyMonitor: BixbyMonitor
     ) {
         val batteryManager = context.getSystemService(
             Context.BATTERY_SERVICE
@@ -112,6 +114,12 @@ object Diagnostics {
         val xiaoInput = xiaoAiMonitor.buildComponent(context, AiCapability.AI_PROMPT_CAP)
         val xiaoNLP = xiaoAiMonitor.buildComponent(context, AiCapability.AI_NLP_CAP)
         val xiaoSpeech = xiaoAiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
+
+        val bixbyAS = bixbyMonitor.buildComponent(context, AiCapability.AI_SA_CAP)
+        val bixbyPrompt = bixbyMonitor.buildComponent(context, AiCapability.AI_PROMPT_CAP)
+        val bixbyNLP = bixbyMonitor.buildComponent(context, AiCapability.AI_NLP_CAP)
+        val bixbyVLM = bixbyMonitor.buildComponent(context, AiCapability.AI_VLM_CAP)
+        val bixbySpeech = bixbyMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
         deepRow[C.LEVEL].value = batteryMonitor.buildLevel(); deepRow[C.LEVEL].setRule(batteryMonitor.ruleForLevel(context))
         deepRow[C.CYCLE].value = batteryMonitor.buildCycle(context, intent)
@@ -163,6 +171,11 @@ object Diagnostics {
         deepRow[C.XIAO_INPUT].value = xiaoInput
         deepRow[C.XIAO_NLP].value = xiaoNLP
         deepRow[C.XIAO_VOICE].value = xiaoSpeech
+        deepRow[C.BIXBY_AS].value = bixbyAS
+        deepRow[C.BIXBY_INPUT].value = bixbyPrompt
+        deepRow[C.BIXBY_NLP].value = bixbyNLP
+        deepRow[C.BIXBY_VLM].value = bixbyVLM
+        deepRow[C.BIXBY_VOICE].value = bixbySpeech
     }
 
     fun buildReport(
@@ -178,7 +191,8 @@ object Diagnostics {
         airplaneMonitor: AirplaneMonitor,
         networkMonitor: NetworkMonitor,
         aiMonitor: AiMonitor,
-        xiaoAiMonitor: XiaoAiMonitor
+        xiaoAiMonitor: XiaoAiMonitor,
+        bixbyMonitor: BixbyMonitor
     ): List<ReportRow> {
 
         if (intent == null) {
@@ -227,9 +241,15 @@ object Diagnostics {
         val aiSpeech = aiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
         val xiaoAS = xiaoAiMonitor.buildComponent(context, AiCapability.AI_SA_CAP)
-        val xiaoInput = xiaoAiMonitor.buildComponent(context, AiCapability.AI_PROMPT_CAP)
+        val xiaoPrompt = xiaoAiMonitor.buildComponent(context, AiCapability.AI_PROMPT_CAP)
         val xiaoNLP = xiaoAiMonitor.buildComponent(context, AiCapability.AI_NLP_CAP)
         val xiaoSpeech = xiaoAiMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
+
+        val bixbyAS = bixbyMonitor.buildComponent(context, AiCapability.AI_SA_CAP)
+        val bixbyPrompt = bixbyMonitor.buildComponent(context, AiCapability.AI_PROMPT_CAP)
+        val bixbyNLP = bixbyMonitor.buildComponent(context, AiCapability.AI_NLP_CAP)
+        val bixbyVLM = bixbyMonitor.buildComponent(context, AiCapability.AI_VLM_CAP)
+        val bixbySpeech = bixbyMonitor.buildComponent(context, AiCapability.AI_SPEECH_CAP)
 
         fun row(labelId: Int, value: AnnotatedString, altId: Int? = null, rule: Pair<String, Boolean?> = "" to null): ReportRow {
             val (expr, edit) = rule
@@ -286,9 +306,14 @@ object Diagnostics {
             /* AI_VLM   */  row(R.string.ai_vlm, aiVLM),
             /* AI_VOICE */  row(R.string.ai_speech, aiSpeech),
             /* XIAO_AS  */  row(R.string.xiao_as, xiaoAS),
-            /* XIAO_INPUT*/ row(R.string.xiao_prompt, xiaoInput),
+            /* XIAO_INPUT*/ row(R.string.xiao_prompt, xiaoPrompt),
             /* XIAO_NLP */  row(R.string.xiao_nlp, xiaoNLP),
-            /* XIAO_VOICE*/ row(R.string.xiao_speech, xiaoSpeech)
+            /* XIAO_VOICE*/ row(R.string.xiao_speech, xiaoSpeech),
+            /* BIXBY_AS */  row(R.string.bixby_as, bixbyAS),
+            /* BIXBY_INPUT*/row(R.string.bixby_prompt, bixbyPrompt),
+            /* BIXBY_NLP*/  row(R.string.bixby_nlp, bixbyNLP),
+            /* BIXBY_VLM*/  row(R.string.bixby_vlm, bixbyVLM),
+            /* BIXBY_VOICE*/row(R.string.bixby_speech, bixbySpeech)
         )
         return listOf(
             deepRow[C.LEVEL],
@@ -364,7 +389,15 @@ object Diagnostics {
             deepRow[C.XIAO_AS],
             deepRow[C.XIAO_INPUT],
             deepRow[C.XIAO_NLP],
-            deepRow[C.XIAO_VOICE]
+            deepRow[C.XIAO_VOICE],
+
+            ReportRow(IG.BIXBY, AnnotatedString(""), "", R.string._ai_),
+
+            deepRow[C.BIXBY_AS],
+            deepRow[C.BIXBY_INPUT],
+            deepRow[C.BIXBY_NLP],
+            deepRow[C.BIXBY_VLM],
+            deepRow[C.BIXBY_VOICE]
         )
     }
 }

@@ -97,7 +97,12 @@ object C {
     const val XIAO_INPUT: Int = XIAO_AS + 1
     const val XIAO_NLP: Int = XIAO_INPUT + 1
     const val XIAO_VOICE: Int = XIAO_NLP + 1
-    const val DEEP_ROW_TAIL: Int = XIAO_VOICE + 1
+    const val BIXBY_AS: Int = XIAO_VOICE + 1
+    const val BIXBY_INPUT: Int = BIXBY_AS + 1
+    const val BIXBY_NLP: Int = BIXBY_INPUT + 1
+    const val BIXBY_VLM: Int = BIXBY_NLP + 1
+    const val BIXBY_VOICE: Int = BIXBY_VLM + 1
+    const val DEEP_ROW_TAIL: Int = BIXBY_VOICE + 1
 }
 
 fun currentLocale(cfg: Configuration): Locale {
