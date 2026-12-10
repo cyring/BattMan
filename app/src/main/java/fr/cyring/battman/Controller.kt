@@ -130,6 +130,9 @@ class Controller(application: Application) : AndroidViewModel(application) {
                     }
                 }
         }
+        if (batteryMonitor.hasUsageStatsPermission(context)) {
+            val (rawList, aggregatedMap) = batteryMonitor.logUsageStatsDebug()
+        }
     }
 
     private fun buildReportData(context: Context) {

@@ -1,11 +1,16 @@
 package fr.cyring.battman.battery
 
+import android.app.AppOpsManager
+import android.app.usage.UsageStats
+import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
+import android.os.Process
 import android.text.format.DateFormat
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -45,6 +50,8 @@ object BatteryTrendMask {
 
 class BatteryMonitor(context: Context, private val controller: Controller) {
     private val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+
+    private val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
 
     private fun extra(intent: Intent, key: String, default: Int = -1) = intent.getIntExtra(key, default)
 
@@ -145,6 +152,66 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
             append(' ')
             append(timeString)
         }
+    }
+
+    fun hasUsageStatsPermission(context: Context): Boolean {
+        val appOpsManager = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager
+        if (appOpsManager != null) {
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                @Suppress("DEPRECATION")
+                appOpsManager.unsafeCheckOpNoThrow(
+                    AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    Process.myUid(),
+                    context.packageName
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                appOpsManager.checkOpNoThrow(
+                    AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    Process.myUid(),
+                    context.packageName
+                )
+            }
+            return mode == AppOpsManager.MODE_ALLOWED
+        } else
+            return false
+    }
+
+    fun queryUsageStatsList(
+        intervalType: Int = UsageStatsManager.INTERVAL_DAILY,
+        windowMs: Long = 24L * 60L * 60L * 1000L,
+        endTimeMs: Long = System.currentTimeMillis()
+    ): List<UsageStats> {
+        val manager = usageStatsManager ?: return emptyList()
+        val beginTimeMs = (endTimeMs - windowMs).coerceAtLeast(0L)
+        return manager.queryUsageStats(intervalType, beginTimeMs, endTimeMs).orEmpty()
+    }
+
+    fun queryAggregatedUsageStatsMap(
+        windowMs: Long = 24L * 60L * 60L * 1000L,
+        endTimeMs: Long = System.currentTimeMillis()
+    ): Map<String, UsageStats> {
+        val manager = usageStatsManager ?: return emptyMap()
+        val beginTimeMs = (endTimeMs - windowMs).coerceAtLeast(0L)
+        return manager.queryAndAggregateUsageStats(beginTimeMs, endTimeMs).orEmpty()
+    }
+
+    fun logUsageStatsDebug(
+        intervalType: Int = UsageStatsManager.INTERVAL_DAILY,
+        windowMs: Long = 24L * 60L * 60L * 1000L
+    ): Pair<List<UsageStats>, Map<String, UsageStats>> {
+        val rawList = queryUsageStatsList(intervalType = intervalType, windowMs = windowMs)
+        val aggregatedMap = queryAggregatedUsageStatsMap(windowMs = windowMs)
+
+        val activeList = rawList.filter { it.totalTimeInForeground > 0L }
+        val activeMap = aggregatedMap.filterValues { it.totalTimeInForeground > 0L }
+
+        // Put a breakpoint here to inspect `rawList`, `aggregatedMap`, `activeList`, and `activeMap`
+        Log.d(
+            "BattManUsage",
+            "rawList=${rawList.size} (active=${activeList.size}), aggregatedMap=${aggregatedMap.size} (active=${activeMap.size})"
+        )
+        return rawList to aggregatedMap
     }
 
     fun buildLevel(/*TODO:ctx: Context*/) = AnnotatedString("$batteryPercent%")
