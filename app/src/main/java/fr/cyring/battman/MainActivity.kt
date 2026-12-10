@@ -85,6 +85,8 @@ import fr.cyring.battman.ui.components.NavigationDrawer
 import fr.cyring.battman.ui.glyphVectorFor
 import fr.cyring.battman.ui.rememberInlineGlyphContent
 import fr.cyring.battman.ui.theme.BattManTheme
+import fr.cyring.battman.ui.theme.ForceDarkGuard            /*TODO: XIAOMI */
+import fr.cyring.battman.ui.theme.DisableForceDarkOnView    /*TODO: XIAOMI */
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -496,6 +498,8 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
+            ForceDarkGuard.applyToActivity(this)    /*TODO:XIAOMI */
+
             val fontConfig: CentralFont = centralFont(controller.fontSizeMode)
             val themeMode = controller.themeMode
 
@@ -527,6 +531,7 @@ class MainActivity : ComponentActivity() {
                             batteryMonitor = batteryMonitor,
                             onPushDialog = { dialog -> dialogStack.add(dialog) }
                         ) {
+                            DisableForceDarkOnView()    /*TODO: XIAOMI */
                             makeScaffold(drawerState, fontConfig)
                         }
                     }
@@ -587,6 +592,7 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
+                                    color = ForceDarkGuard.LightReportText, /*TODO: XIAOMI*/
                                     text = collapsibleLabel.text,
                                     inlineContent = collapsibleLabel.inlineContent,
                                     modifier = Modifier.weight(1.5f),
@@ -601,6 +607,7 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                                 )
 
                                 Text(
+                                    color = ForceDarkGuard.LightReportText, /*TODO: XIAOMI*/
                                     text = row.value,
                                     inlineContent = rememberInlineGlyphContent(),
                                     modifier = Modifier.weight(1f),
