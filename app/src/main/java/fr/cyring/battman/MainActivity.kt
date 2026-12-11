@@ -66,6 +66,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -351,6 +354,8 @@ class MainActivity : ComponentActivity() {
                     val levelColor: Color
                     var signColor: Color
                     val signText: AnnotatedString
+                    val signDesc: String
+                    val signState: String
 
                     if (batteryPercent > BatteryMonitor.batteryAlertThreshold) {
                         levelColor = centralColor.nominal.level
@@ -366,6 +371,8 @@ class MainActivity : ComponentActivity() {
                             append(' ')
                             append(formattedDuration)
                         }
+                        signDesc = formattedDuration
+                        signState = stringResource(R.string.state_discharging)
                     } else if (BatteryMonitor.timeRemainingMs > 0L) {
                         signColor = MaterialTheme.colorScheme.secondary
                         val formattedDuration = BatteryMonitor.timeRemainingMs.milliseconds.toComponents { d, h, m, _, _ -> if (d > 0) stringResource(R.string.duration_d_h_str_format, d, h) else if (h > 0) stringResource(R.string.duration_h_m_str_format, h, m) else stringResource(R.string.duration_m_str_format, m) }
@@ -374,8 +381,12 @@ class MainActivity : ComponentActivity() {
                             append(' ')
                             append(formattedDuration)
                         }
+                        signDesc = formattedDuration
+                        signState = stringResource(R.string.state_charging)
                     } else {
                         signText = AnnotatedString("")
+                        signDesc = ""
+                        signState = ""
                     }
 
                     Row(
@@ -388,7 +399,12 @@ class MainActivity : ComponentActivity() {
                             inlineContent = rememberInlineGlyphContent(tint = signColor),
                             color = signColor,
                             style = TextStyle(fontSize = 24.sp),
-                            modifier = Modifier.padding(start = 16.dp, bottom = 16.dp),
+                            modifier = Modifier
+                                .padding(start = 16.dp, bottom = 16.dp)
+                                .semantics{
+                                    contentDescription = signDesc
+                                    stateDescription = signState
+                                },
                         )
                         Text(
                             text = buildAnnotatedString {

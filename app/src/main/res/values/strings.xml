@@ -9,8 +9,8 @@
     <string name="_fold_" translatable="false">↖️</string>
     <string name="_unfold_" translatable="false">↘️</string>
     <string name="_calc_" translatable="false">\u2328</string>
-    <string name="_info_" translatable="false">ℹ️</string>
-    <string name="_wait_" translatable="false">\uD83D\uDD50</string>
+    <string name="_info_" translatable="false">❔</string>
+    <string name="_wait_" translatable="false">⏲</string>
     <string name="_gear_" translatable="false">\u2699\uFE0F</string>
     <string name="_torch_" translatable="false">\uD83D\uDD26</string>
     <string name="_mic_" translatable="false">\uD83C\uDF99\uFE0F</string>
@@ -19,7 +19,7 @@
     <string name="_airplane_" translatable="false">\u2708\uFE0F</string>
     <string name="_wifi_" translatable="false">🛜</string>
     <string name="_cellular_" translatable="false">\uD83D\uDCF1</string>
-    <string name="_internet_" translatable="false">🌐</string>
+    <string name="_internet_" translatable="false">🕸</string>
     <string name="_ai_" translatable="false">\uD83E\uDD16</string>
     <string name="app_name">BattMan</string>
     <string name="subtitle">The Battery Manager</string>
@@ -117,6 +117,13 @@
         <item quantity="other">%d min</item>
     </plurals>
     <string name="copyright">"Version %1$s\n© %2$d CYRIL COURTIAT"</string>
+    <string name="cd_open_menu">Open navigation menu</string>
+    <string name="cd_close_menu">Close navigation menu</string>
+    <string name="cd_refresh_report">Refresh battery report</string>
+    <string name="cd_reset_settings">Reset settings</string>
+    <string name="cd_quit_app">Exit app</string>
+    <string name="state_discharging">Discharging</string>
+    <string name="state_charging">Charging</string>
     <string name="duration_format">%1$s, %2$s</string>
     <string name="duration_ms_str_format" translatable="false">%1$d s %2$03d ms</string>
     <string name="duration_m_s_str_format" translatable="false">%1$d m %2$02d s</string>

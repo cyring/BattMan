@@ -37,7 +37,7 @@ fun BatteryHeader(
         ) {
             Icon(
                 imageVector = Icons.Default.Menu,
-                contentDescription = "MenuOpen",
+                contentDescription = stringResource(R.string.cd_open_menu),
                 tint = MaterialTheme.colorScheme.primary
             )
         }
@@ -69,7 +69,7 @@ fun BatteryHeader(
         ) {
             Icon(
                 imageVector = Icons.Default.Refresh,
-                contentDescription = "Refresh",
+                contentDescription = stringResource(R.string.cd_refresh_report),
                 tint = MaterialTheme.colorScheme.primary
             )
         }

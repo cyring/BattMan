@@ -92,6 +92,13 @@
         <item quantity="other">%d min</item>
     </plurals>
     <string name="copyright">"Version %1$s\n© %2$d CYRIL COURTIAT"</string>
+    <string name="cd_open_menu">Ouvrir le menu de navigation</string>
+    <string name="cd_close_menu">Fermer le menu de navigation</string>
+    <string name="cd_refresh_report">Actualiser le rapport de batterie</string>
+    <string name="cd_reset_settings">Réinitialiser les paramètres</string>
+    <string name="cd_quit_app">Quitter l\'application</string>
+    <string name="state_discharging">En décharge</string>
+    <string name="state_charging">En charge</string>
     <string name="duration_format">%1$s %2$s</string>
     <string name="duration_d_h_str_format">%1$d j %2$d h</string>
     <string name="duration_h_m_str_format">%1$d h %2$d min</string>

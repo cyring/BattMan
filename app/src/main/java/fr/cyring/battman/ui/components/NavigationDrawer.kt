@@ -50,6 +50,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.cyring.battman.BuildConfig
@@ -184,7 +187,7 @@ fun NavigationDrawer(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Menu,
-                                                contentDescription = "MenuClose",
+                                                contentDescription = stringResource(R.string.cd_close_menu),
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
                                         }
@@ -221,12 +224,17 @@ fun NavigationDrawer(
                                             if (idx >= 0) idx else steps.indexOfLast { it <= currentUnitValue }.coerceAtLeast(0)
                                         }
 
+                                        val sliderTitle = titles[caseIdx]
+                                        val sliderValue = if (!isAuto || steps[currentIndex] == 0) {
+                                            stringResource(R.string.off)
+                                        } else {
+                                            steps[currentIndex].toString()
+                                        }
                                         val valueText = if (!isAuto || steps[currentIndex] == 0) {
                                             stringResource(R.string.off)
                                         } else {
                                             TIME_FORMATTERS[caseIdx](steps[currentIndex])
                                         }
-
                                         Row(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically,
@@ -251,7 +259,7 @@ fun NavigationDrawer(
                                                 )
                                                 Column {
                                                     Text(
-                                                        text = titles[caseIdx],
+                                                        text = sliderTitle,
                                                         style = fontConfig.menuStyle,
                                                         maxLines = 1,
                                                         softWrap = false,
@@ -285,11 +293,22 @@ fun NavigationDrawer(
                                                     controller.updateAutoRefreshHandlers[caseIdx](true, units * multiplier)
                                                 }
                                             },
-                                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp)
+                                            modifier = Modifier
+                                                .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp)
+                                                .semantics {
+                                                    contentDescription = sliderTitle
+                                                    stateDescription = sliderValue
+                                                }
                                         )
                                         HorizontalDivider()
                                     }
 
+                                    val thresholdTitle = stringResource(R.string.battery_alert_threshold)
+                                    val thresholdState = if (BatteryMonitor.batteryAlertThreshold == 0) {
+                                        stringResource(R.string.off)
+                                    } else {
+                                        BatteryMonitor.batteryAlertThreshold.toString() + " %"
+                                    }
                                     Row(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically,
@@ -313,7 +332,7 @@ fun NavigationDrawer(
                                                 modifier = Modifier.padding(end = 16.dp)
                                             )
                                             Text(
-                                                text = stringResource(R.string.battery_alert_threshold),
+                                                text = thresholdTitle,
                                                 style = fontConfig.menuStyle,
                                                 maxLines = 1,
                                                 softWrap = false,
@@ -321,11 +340,7 @@ fun NavigationDrawer(
                                             )
                                         }
                                         Text(
-                                            text = if (BatteryMonitor.batteryAlertThreshold == 0) {
-                                                stringResource(R.string.off)
-                                            } else {
-                                                BatteryMonitor.batteryAlertThreshold.toString() + " %"
-                                            },
+                                            text = thresholdState,
                                             style = fontConfig.menuStyle
                                         )
                                     }
@@ -341,10 +356,21 @@ fun NavigationDrawer(
                                                 drawStopIndicator = null
                                             )
                                         },
-                                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp)
+                                        modifier = Modifier
+                                            .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp)
+                                            .semantics {
+                                                contentDescription = thresholdTitle
+                                                stateDescription = thresholdState
+                                            }
                                     )
                                     HorizontalDivider()
 
+                                    val maxAlertsTitle = stringResource(R.string.max_alerts)
+                                    val maxAlertsState = if (BatteryMonitor.maxAlerts == 0) {
+                                        "∞"
+                                    } else {
+                                        BatteryMonitor.maxAlerts.toString()
+                                    }
                                     Row(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically,
@@ -368,7 +394,7 @@ fun NavigationDrawer(
                                                 modifier = Modifier.padding(end = 16.dp)
                                             )
                                             Text(
-                                                text = stringResource(R.string.max_alerts),
+                                                text = maxAlertsTitle,
                                                 style = fontConfig.menuStyle,
                                                 maxLines = 1,
                                                 softWrap = false,
@@ -376,11 +402,7 @@ fun NavigationDrawer(
                                             )
                                         }
                                         Text(
-                                            text = if (BatteryMonitor.maxAlerts == 0) {
-                                                "∞"
-                                            } else {
-                                                BatteryMonitor.maxAlerts.toString()
-                                            },
+                                            text = maxAlertsState,
                                             style = fontConfig.menuStyle
                                         )
                                     }
@@ -397,7 +419,12 @@ fun NavigationDrawer(
                                                 drawStopIndicator = null
                                             )
                                         },
-                                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp)
+                                        modifier = Modifier
+                                            .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp)
+                                            .semantics {
+                                                contentDescription = maxAlertsTitle
+                                                stateDescription = maxAlertsState
+                                            }
                                     )
                                     HorizontalDivider()
 
@@ -595,7 +622,7 @@ fun NavigationDrawer(
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.ResetTv,
-                                                    contentDescription = "Reset",
+                                                    contentDescription = stringResource(R.string.cd_reset_settings),
                                                     tint = MaterialTheme.colorScheme.primary
                                                 )
                                             }
@@ -613,7 +640,7 @@ fun NavigationDrawer(
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.PowerSettingsNew,
-                                                    contentDescription = "Quit",
+                                                    contentDescription = stringResource(R.string.cd_quit_app),
                                                     tint = MaterialTheme.colorScheme.primary
                                                 )
                                             }
