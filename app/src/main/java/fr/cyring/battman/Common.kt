@@ -79,7 +79,8 @@ object C {
     const val SCR_SAV: Int = TIMEOUT + 1
     const val SCR_OFF: Int = SCR_SAV + 1
     const val AWAKE: Int = SCR_OFF + 1
-    const val TORCH: Int = AWAKE + 1
+    const val SCR_CAST: Int = AWAKE + 1
+    const val TORCH: Int = SCR_CAST + 1
     const val AUDIO: Int = TORCH + 1
     const val LOCATION: Int = AUDIO + 1
     const val BT_MOD: Int = LOCATION + 1

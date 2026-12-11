@@ -23,6 +23,7 @@ import fr.cyring.battman.bluetooth.BluetoothMonitor
 import fr.cyring.battman.camera.FlashlightMonitor
 import fr.cyring.battman.display.DisplayInfo
 import fr.cyring.battman.display.Display
+import fr.cyring.battman.display.ScreenCasting
 import fr.cyring.battman.location.LocationMonitor
 import fr.cyring.battman.network.NetworkMonitor
 import fr.cyring.battman.ui.IG
@@ -153,6 +154,7 @@ object Diagnostics {
         deepRow[C.SCR_SAV].value = Display.buildScreenSaver(context, display)
         deepRow[C.SCR_OFF].value = Display.buildLastScreenOffDuration(context, timeTracker.lastScreenOffDurationMs)
         deepRow[C.AWAKE].value = Display.buildStayAwake(context, display)
+        deepRow[C.SCR_CAST].value = ScreenCasting.buildScreenCasting(context)
         deepRow[C.TORCH].value = flashLight.buildTorchStatus(context)
         deepRow[C.AUDIO].value = audioMonitor.buildAudioStatus(context)
         deepRow[C.LOCATION].value = locationMonitor.buildLocationStatus(context)
@@ -291,6 +293,7 @@ object Diagnostics {
             /* SCR_SAV  */  row(R.string.screen_saver, Display.buildScreenSaver(context, display)),
             /* SCR_OFF  */  row(R.string.screen_off, Display.buildLastScreenOffDuration(context, timeTracker.lastScreenOffDurationMs)),
             /* AWAKE    */  row(R.string.stay_awake, Display.buildStayAwake(context, display)),
+            /* SCR_CAST */  row(R.string.screen_cast, ScreenCasting.buildScreenCasting(context)),
             /* TORCH    */  row(R.string.torch, flashLight.buildTorchStatus(context)),
             /* AUDIO    */  row(R.string.microphone, audioMonitor.buildAudioStatus(context)),
             /* LOCATION */  row(R.string.location, locationMonitor.buildLocationStatus(context)),
@@ -363,6 +366,7 @@ object Diagnostics {
             deepRow[C.SCR_SAV],
             deepRow[C.SCR_OFF],
             deepRow[C.AWAKE],
+            deepRow[C.SCR_CAST],
 
             ReportRow(IG.GEAR, AnnotatedString(""), "", R.string._gear_),
 
