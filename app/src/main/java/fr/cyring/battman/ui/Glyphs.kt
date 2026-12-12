@@ -28,6 +28,7 @@ object IG {
     const val ELECTRIC_PLUG = "_ELECTRIC_PLUG_"
     const val BATTERY = "_BATTERY_"
     const val DISPLAY = "_DISPLAY_"
+    const val CAST = "_CAST_"
     const val ALARM_CLOCK = "_ALARM_CLOCK_"
     const val ARROW_DOWN = "_ARROW_DOWN_"
     const val ARROW_UP = "_ARROW_UP_"
@@ -57,6 +58,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.ELECTRIC_PLUG -> Icons.Default.Power
     IG.BATTERY -> Icons.Default.BatteryChargingFull
     IG.DISPLAY -> Icons.Default.BrightnessHigh
+    IG.CAST -> Icons.Default.Cast
     IG.ALARM_CLOCK -> Icons.Default.Alarm
     IG.ARROW_DOWN -> Icons.Default.ArrowDownward
     IG.ARROW_UP -> Icons.Default.ArrowUpward
@@ -81,6 +83,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
 val defaultInlineGlyphIds = listOf(
     IG.ARROW_DOWN,
     IG.ARROW_UP,
+    IG.CAST,
     IG.CALC,
     IG.INFO,
     IG.WAIT,
