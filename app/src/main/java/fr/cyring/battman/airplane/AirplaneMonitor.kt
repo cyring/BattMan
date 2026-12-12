@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import fr.cyring.battman.R
+import fr.cyring.battman.Resolver
 import fr.cyring.battman.ui.IG
 import fr.cyring.battman.ui.appendInlineIcon
 
@@ -21,6 +22,14 @@ class AirplaneMonitor(context: Context) {
 
     var isAirplaneModeEnabled by mutableStateOf(false)
         private set
+
+    private fun updateAirplaneModeState() {
+        isAirplaneModeEnabled = Resolver.safeGlobalInt(
+            contentResolver,
+            Settings.Global.AIRPLANE_MODE_ON,
+            0
+        ) == 1
+    }
 
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
@@ -33,41 +42,14 @@ class AirplaneMonitor(context: Context) {
     fun startListening() {
         updateAirplaneModeState()
         if (isRegistered == false) {
-            try {
-                contentResolver.registerContentObserver(airplaneModeUri, false, observer)
-                isRegistered = true
-            } catch (_: SecurityException) {
-                isRegistered = false
-            } catch (_: IllegalStateException) {
-                isRegistered = false
-            }
+            isRegistered = Resolver.safeRegister(contentResolver, airplaneModeUri, observer)
         }
     }
 
     fun stopListening() {
         if (isRegistered == true) {
-            try {
-                contentResolver.unregisterContentObserver(observer)
-            } catch (_: SecurityException) {
-                // NOP
-            } catch (_: IllegalStateException) {
-                // NOP
-            }
+            Resolver.safeUnregister(contentResolver, observer)
             isRegistered = false
-        }
-    }
-
-    private fun updateAirplaneModeState() {
-        isAirplaneModeEnabled = try {
-            Settings.Global.getInt(
-                contentResolver,
-                Settings.Global.AIRPLANE_MODE_ON,
-                0
-            ) == 1
-        } catch (_: SecurityException) {
-            false
-        } catch (_: Exception) {
-            false
         }
     }
 

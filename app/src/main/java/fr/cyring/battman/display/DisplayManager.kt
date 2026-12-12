@@ -290,11 +290,20 @@ object Display {
             -1 -> append(ctx.getString(R.string.unsupported))
             0 -> append(ctx.getString(R.string.off))
             else -> {
-                if (display.stayAwake and BatteryManager.BATTERY_PLUGGED_AC == BatteryManager.BATTERY_PLUGGED_AC) append("[AC]") else withStyle(M.labelOff) { append("AC") }
-                if (display.stayAwake and BatteryManager.BATTERY_PLUGGED_USB == BatteryManager.BATTERY_PLUGGED_USB) append("[USB]") else withStyle(M.labelOff) { append( " USB") }
-                if (display.stayAwake and BatteryManager.BATTERY_PLUGGED_WIRELESS == BatteryManager.BATTERY_PLUGGED_WIRELESS) append("[WLS]") else withStyle(M.labelOff) { append(" WLS") }
+                var space: Char
+
+                if (display.stayAwake and BatteryManager.BATTERY_PLUGGED_AC == BatteryManager.BATTERY_PLUGGED_AC) { append("[AC]"); space = Char(0) }
+                else { withStyle(M.labelOff) { append("AC") }; space = ' ' }
+
+                if (display.stayAwake and BatteryManager.BATTERY_PLUGGED_USB == BatteryManager.BATTERY_PLUGGED_USB) { append("[USB]"); space = Char(0) }
+                else { if (space != Char(0)) append(space); withStyle(M.labelOff) { append("USB") }; space = ' ' }
+
+                if (display.stayAwake and BatteryManager.BATTERY_PLUGGED_WIRELESS == BatteryManager.BATTERY_PLUGGED_WIRELESS) { append("[WLS]"); space = Char(0) }
+                else { if (space != Char(0)) append(space); withStyle(M.labelOff) { append("WLS") }; space = ' ' }
+
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    if (display.stayAwake and BatteryManager.BATTERY_PLUGGED_DOCK == BatteryManager.BATTERY_PLUGGED_DOCK) append("[DOCK]") else withStyle(M.labelOff) { append(" DOCK") }
+                    if (display.stayAwake and BatteryManager.BATTERY_PLUGGED_DOCK == BatteryManager.BATTERY_PLUGGED_DOCK) { append("[DOCK]"); space = Char(0) }
+                    else { if (space != Char(0)) append(space); withStyle(M.labelOff) { append("DOCK") } }
                 }
                 if (display.stayAwake and allMASK.inv() != 0) append("[?]")
             }

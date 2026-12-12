@@ -21,6 +21,7 @@
     <string name="battery_low">Batterie faible</string>
     <string name="prediction">Temps décharge</string>
     <string name="totally_empty">Batterie vide</string>
+    <string name="adaptive_cn">Autonomie</string>
     <string name="charging">En charge</string>
     <string name="discharging">En décharge</string>
     <string name="full">Pleine</string>

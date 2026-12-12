@@ -26,6 +26,7 @@ import fr.cyring.battman.battery.BatteryMonitor.Companion.updateBatteryLevel
 import fr.cyring.battman.bluetooth.BluetoothMonitor
 import fr.cyring.battman.camera.FlashlightMonitor
 import fr.cyring.battman.location.LocationMonitor
+import fr.cyring.battman.network.AdaptiveConnectivityMonitor
 import fr.cyring.battman.network.NetworkMonitor
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +61,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
     private val bluetoothMonitor = BluetoothMonitor(application)
     private val airplaneMonitor = AirplaneMonitor(application)
     private val networkMonitor = NetworkMonitor(application)
+    private val adaptiveConnectivity = AdaptiveConnectivityMonitor(application)
     private val aiMonitor = AiMonitor(application)
     private val xiaoAiMonitor = XiaoAiMonitor(application)
     private val bixbyMonitor = BixbyMonitor(application)
@@ -148,6 +150,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
             bluetoothMonitor,
             airplaneMonitor,
             networkMonitor,
+            adaptiveConnectivity,
             aiMonitor,
             xiaoAiMonitor,
             bixbyMonitor
@@ -170,6 +173,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
                 bluetoothMonitor,
                 airplaneMonitor,
                 networkMonitor,
+                adaptiveConnectivity,
                 aiMonitor,
                 xiaoAiMonitor,
                 bixbyMonitor
@@ -298,5 +302,13 @@ class Controller(application: Application) : AndroidViewModel(application) {
 
     fun stopNetworkMonitoring() {
         networkMonitor.stopListening()
+    }
+
+    fun startAdaptiveConnectivityMonitoring() {
+        adaptiveConnectivity.startListening()
+    }
+
+    fun stopAdaptiveConnectivityMonitoring() {
+        adaptiveConnectivity.stopListening()
     }
 }

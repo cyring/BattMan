@@ -1,8 +1,14 @@
 package fr.cyring.battman
 
 import android.content.Context
+import android.content.ContentResolver
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.database.ContentObserver
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import java.util.Locale
 
 object C {
@@ -66,7 +72,8 @@ object C {
     const val BAT_LOW: Int = PRESENT + 1
     const val PREDICT: Int = BAT_LOW + 1
     const val EMPTY: Int = PREDICT + 1
-    const val BRIGHT: Int = EMPTY + 1
+    const val ADAPT_CN: Int = EMPTY + 1
+    const val BRIGHT: Int = ADAPT_CN + 1
     const val ADAPTIVE: Int = BRIGHT + 1
     const val DARK_MOD: Int = ADAPTIVE + 1
     const val NIGHT_LT: Int = DARK_MOD + 1
@@ -335,5 +342,70 @@ object RuleStore {
             return Preferences.remove(context, name, commit = true, name = PREFS_NAME)
         } else
             return false
+    }
+}
+
+object Resolver {
+    val mainHandler = Handler(Looper.getMainLooper())
+
+    fun safeUriFor(uriProvider: () -> Uri?): Uri? {
+        return try {
+            uriProvider()
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun safeRegister(
+        contentResolver: ContentResolver,
+        uri: Uri?,
+        observer: ContentObserver,
+        notifyForDescendants: Boolean = false
+    ): Boolean {
+        val target = uri ?: return false
+        return try {
+            contentResolver.registerContentObserver(target, notifyForDescendants, observer)
+            true
+        } catch (_: SecurityException) {
+            false
+        } catch (_: IllegalStateException) {
+            false
+        }
+    }
+
+    fun safeUnregister(
+        contentResolver: ContentResolver,
+        observer: ContentObserver
+    ) {
+        try {
+            contentResolver.unregisterContentObserver(observer)
+        } catch (_: SecurityException) {
+            // NOP
+        } catch (_: IllegalStateException) {
+            // NOP
+        }
+    }
+
+    fun safeSecureString(
+        contentResolver: ContentResolver,
+        key: String
+    ): String? {
+        return try {
+            Settings.Secure.getString(contentResolver, key)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun safeGlobalInt(
+        contentResolver: ContentResolver,
+        key: String,
+        defaultValue: Int = 0
+    ): Int {
+        return try {
+            Settings.Global.getInt(contentResolver, key, defaultValue)
+        } catch (_: Exception) {
+            defaultValue
+        }
     }
 }

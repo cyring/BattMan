@@ -281,6 +281,7 @@ class MainActivity : ComponentActivity() {
         controller.stopBtMonitoring()
         controller.stopAirplaneMonitoring()
         controller.stopNetworkMonitoring()
+        controller.stopAdaptiveConnectivityMonitoring()
     }
 
     override fun onResume() {
@@ -306,6 +307,7 @@ class MainActivity : ComponentActivity() {
         controller.startBtMonitoring()
         controller.startAirplaneMonitoring()
         controller.startNetworkMonitoring()
+        controller.startAdaptiveConnectivityMonitoring()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

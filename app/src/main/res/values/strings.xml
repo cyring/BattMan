@@ -3,6 +3,7 @@
     <string name="_electric_plug_" translatable="false">\uD83D\uDD0C</string>
     <string name="_battery_" translatable="false">\uD83D\uDD0B</string>
     <string name="_display_" translatable="false">\uD83D\uDD06</string>
+    <string name="_network_" translatable="false">🖧</string>
     <string name="_cast_" translatable="false">📺</string>
     <string name="_alarm_clock_" translatable="false">\u23F0</string>
     <string name="_arrow_down_" translatable="false">\u2B07</string>
@@ -44,6 +45,7 @@
     <string name="battery_low">Battery low</string>
     <string name="prediction">Time to low</string>
     <string name="totally_empty">Battery empty</string>
+    <string name="adaptive_cn">Battery life</string>
     <string name="charging">Charging</string>
     <string name="discharging">Discharging</string>
     <string name="full">Full</string>

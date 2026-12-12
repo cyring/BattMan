@@ -25,6 +25,7 @@ import fr.cyring.battman.display.DisplayInfo
 import fr.cyring.battman.display.Display
 import fr.cyring.battman.display.ScreenCasting
 import fr.cyring.battman.location.LocationMonitor
+import fr.cyring.battman.network.AdaptiveConnectivityMonitor
 import fr.cyring.battman.network.NetworkMonitor
 import fr.cyring.battman.ui.IG
 import java.time.Duration
@@ -70,6 +71,7 @@ object Diagnostics {
         bluetoothMonitor: BluetoothMonitor,
         airplaneMonitor: AirplaneMonitor,
         networkMonitor: NetworkMonitor,
+        adaptiveConnectivity: AdaptiveConnectivityMonitor,
         aiMonitor: AiMonitor,
         xiaoAiMonitor: XiaoAiMonitor,
         bixbyMonitor: BixbyMonitor
@@ -142,6 +144,7 @@ object Diagnostics {
         deepRow[C.BAT_LOW].value = batteryMonitor.buildLowBattery(context, intent)
         deepRow[C.PREDICT].value = prediction
         deepRow[C.EMPTY].value = totallyEmptyAt
+        deepRow[C.ADAPT_CN].value = adaptiveConnectivity.buildAdaptiveConnectivityStatus(context)
         deepRow[C.BRIGHT].value = Display.buildBrightness(context, display)
         deepRow[C.ADAPTIVE].value = Display.buildAdaptiveMode(context, display)
         deepRow[C.DARK_MOD].value = Display.buildDarkTheme(context, display)
@@ -192,6 +195,7 @@ object Diagnostics {
         bluetoothMonitor: BluetoothMonitor,
         airplaneMonitor: AirplaneMonitor,
         networkMonitor: NetworkMonitor,
+        adaptiveConnectivity: AdaptiveConnectivityMonitor,
         aiMonitor: AiMonitor,
         xiaoAiMonitor: XiaoAiMonitor,
         bixbyMonitor: BixbyMonitor
@@ -281,6 +285,7 @@ object Diagnostics {
             /* BAT_LOW  */  row(R.string.battery_low, batteryMonitor.buildLowBattery(context, intent)),
             /* PREDICT  */  row(R.string.prediction, prediction),
             /* EMPTY    */  row(R.string.totally_empty, totallyEmptyAt),
+            /* ADAPT_CN */  row(R.string.adaptive_cn, adaptiveConnectivity.buildAdaptiveConnectivityStatus(context)),
             /* BRIGHT   */  row(R.string.brightness, Display.buildBrightness(context, display)),
             /* ADAPTIVE */  row(R.string.adaptive, Display.buildAdaptiveMode(context, display)),
             /* DARK_MOD */  row(R.string.mode_dark, Display.buildDarkTheme(context, display)),
@@ -348,6 +353,7 @@ object Diagnostics {
             deepRow[C.BAT_LOW],
             deepRow[C.PREDICT],
             deepRow[C.EMPTY],
+            deepRow[C.ADAPT_CN],
 
             ReportRow(IG.DISPLAY, AnnotatedString(""), "", R.string._display_),
 

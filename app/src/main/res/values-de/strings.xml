@@ -22,6 +22,7 @@
     <string name="battery_low">Akku schwach</string>
     <string name="prediction">Restlaufzeit</string>
     <string name="totally_empty">Entladen um</string>
+    <string name="adaptive_cn">Akkulaufzeit</string>
     <string name="charging">Wird geladen</string>
     <string name="discharging">Wird entladen</string>
     <string name="full">Voll</string>
