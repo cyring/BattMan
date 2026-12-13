@@ -54,6 +54,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -310,9 +311,34 @@ class MainActivity : ComponentActivity() {
         controller.startAdaptiveConnectivityMonitoring()
     }
 
+    private fun applySystemBarsStyle(darkTheme: Boolean) {
+        val barStyle = if (darkTheme) {
+            androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        } else {
+            androidx.activity.SystemBarStyle.light(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            )
+        }
+        enableEdgeToEdge(
+            statusBarStyle = barStyle,
+            navigationBarStyle = barStyle
+        )
+        val controllerCompat = androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
+        controllerCompat.isAppearanceLightStatusBars = !darkTheme
+        controllerCompat.isAppearanceLightNavigationBars = !darkTheme
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
+        val initialDarkTheme = when (controller.themeMode) {
+            C.THEME_LIGHT -> false
+            C.THEME_DARK -> true
+            else -> (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                    android.content.res.Configuration.UI_MODE_NIGHT_YES
+        }
+        applySystemBarsStyle(initialDarkTheme)
 
         controller.init(this, resources.configuration)
 
@@ -526,6 +552,10 @@ class MainActivity : ComponentActivity() {
             val dialogStack = remember { mutableStateListOf<BasicDialog>() }
 
             val bootSplash = BootSplash()
+
+            LaunchedEffect(darkTheme) {
+                applySystemBarsStyle(darkTheme)
+            }
 
             BattManTheme(darkTheme = darkTheme) {
                 dialogStack.forEach { dialog ->
