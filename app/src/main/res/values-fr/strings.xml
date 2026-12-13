@@ -37,7 +37,8 @@
     <string name="unavailable">Indisponible</string>
     <string name="activated">Activé</string>
     <string name="deactivated">Désactivé</string>
-    <string name="unsupported">Sans support</string>
+    <string name="unsupported">Non supporté</string>
+    <string name="restricted">Restreint</string>
     <string name="on_battery">Batterie</string>
     <string name="ac_charger">Secteur</string>
     <string name="usb_plug">Prise USB</string>

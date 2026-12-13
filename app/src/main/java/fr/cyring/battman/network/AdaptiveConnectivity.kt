@@ -69,7 +69,10 @@ class AdaptiveConnectivityMonitor(context: Context) {
                 append(context.getString(R.string.activated))
             }
             AdaptiveConnectivityState.OFF -> AnnotatedString(context.getString(R.string.deactivated))
-            else -> AnnotatedString(context.getString(R.string.unsupported))
+            else -> buildAnnotatedString {
+                append(context.getString(R.string.restricted))
+                appendInlineIcon(IG.ROOT, context.getString(R.string._root_))
+            }
         }
     }
 }

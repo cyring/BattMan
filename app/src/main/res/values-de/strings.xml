@@ -39,6 +39,7 @@
     <string name="activated">Aktiviert</string>
     <string name="deactivated">Deaktiviert</string>
     <string name="unsupported">Nicht unterstützt</string>
+    <string name="restricted">Eingeschränkt</string>
     <string name="on_battery">Akkubetrieb</string>
     <string name="ac_charger">Netzteil</string>
     <string name="usb_plug">USB-Anschluss</string>

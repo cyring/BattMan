@@ -39,6 +39,7 @@
     <string name="activated">Activado</string>
     <string name="deactivated">Desactivado</string>
     <string name="unsupported">Sin soporte</string>
+    <string name="restricted">Restringido</string>
     <string name="on_battery">Con batería</string>
     <string name="ac_charger">Red eléctrica</string>
     <string name="usb_plug">Puerto USB</string>

@@ -39,6 +39,7 @@ object IG {
     const val CALC = "_CALC_"
     const val INFO = "_INFO_"
     const val WAIT = "_WAIT_"
+    const val ROOT = "_ROOT_"
     const val GEAR = "_GEAR_"
     const val TORCH = "_TORCH_"
     const val MIC = "_MIC_"
@@ -59,7 +60,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.ELECTRIC_PLUG -> Icons.Default.Power
     IG.BATTERY -> Icons.Default.BatteryChargingFull
     IG.DISPLAY -> Icons.Default.BrightnessHigh
-    IG.NETWORK -> Icons.Default.SettingsEthernet
+    IG.NETWORK -> Icons.Default.Cable
     IG.CAST -> Icons.Default.Cast
     IG.ALARM_CLOCK -> Icons.Default.Alarm
     IG.ARROW_DOWN -> Icons.Default.ArrowDownward
@@ -67,6 +68,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.CALC -> Icons.Default.Calculate
     IG.INFO -> Icons.Default.Info
     IG.WAIT -> Icons.Default.Timelapse
+    IG.ROOT -> Icons.Default.Adb
     IG.GEAR -> Icons.Default.Settings
     IG.TORCH -> Icons.Default.FlashlightOn
     IG.MIC -> Icons.Default.Mic
@@ -90,6 +92,7 @@ val defaultInlineGlyphIds = listOf(
     IG.CALC,
     IG.INFO,
     IG.WAIT,
+    IG.ROOT,
     IG.TORCH,
     IG.MIC,
     IG.GPS,

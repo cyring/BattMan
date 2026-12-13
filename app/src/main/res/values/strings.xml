@@ -13,6 +13,7 @@
     <string name="_calc_" translatable="false">\u2328</string>
     <string name="_info_" translatable="false">❔</string>
     <string name="_wait_" translatable="false">⏲</string>
+    <string name="_root_" translatable="false">💣</string>
     <string name="_gear_" translatable="false">\u2699\uFE0F</string>
     <string name="_torch_" translatable="false">\uD83D\uDD26</string>
     <string name="_mic_" translatable="false">\uD83C\uDF99\uFE0F</string>
@@ -62,6 +63,7 @@
     <string name="activated">Enabled</string>
     <string name="deactivated">Disabled</string>
     <string name="unsupported">Unsupported</string>
+    <string name="restricted">Restricted</string>
     <string name="on_battery">On battery</string>
     <string name="ac_charger">AC charger</string>
     <string name="usb_plug">USB plug</string>
