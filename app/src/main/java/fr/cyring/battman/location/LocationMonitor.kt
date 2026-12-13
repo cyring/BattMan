@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build
 import android.location.LocationManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -15,6 +14,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.core.content.ContextCompat
 import fr.cyring.battman.M
 import fr.cyring.battman.R
+import fr.cyring.battman.network.WiFiMonitor
 import fr.cyring.battman.ui.IG
 import fr.cyring.battman.ui.appendInlineIcon
 
@@ -22,15 +22,8 @@ object LocationProviderMask {
     const val OFF: Int = 0
     const val GPS: Int = 1 shl 0
     const val NETWORK: Int = 1 shl 1
-    const val FUSED: Int = 1 shl 2
 
-    fun activeMask(): Int {
-        var mask = GPS or NETWORK
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            mask = mask or FUSED
-        }
-        return mask
-    }
+    const val ACTIVE_MASK: Int = GPS or NETWORK
 }
 
 class LocationMonitor(private val context: Context) {
@@ -56,11 +49,6 @@ class LocationMonitor(private val context: Context) {
         }
         if (isProviderReady(LocationManager.NETWORK_PROVIDER) == true) {
             mask = mask or LocationProviderMask.NETWORK
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (isProviderReady(LocationManager.FUSED_PROVIDER) == true) {
-                mask = mask or LocationProviderMask.FUSED
-            }
         }
         providerMask = mask
     }
@@ -101,6 +89,7 @@ class LocationMonitor(private val context: Context) {
     }
 
     fun buildLocationStatus(context: Context): AnnotatedString {
+        val wiFiMonitor = WiFiMonitor(context)
         val currentMask = providerMask
         if (currentMask == 0) {
             return AnnotatedString(context.getString(R.string.deactivated))
@@ -108,7 +97,6 @@ class LocationMonitor(private val context: Context) {
         if (currentMask == -1) {
             return AnnotatedString(context.getString(R.string.unsupported))
         }
-        val knownMask = LocationProviderMask.activeMask()
         return buildAnnotatedString {
             var space: Char
             appendInlineIcon(IG.GPS, context.getString(R.string._gps_))
@@ -120,11 +108,11 @@ class LocationMonitor(private val context: Context) {
             if (currentMask and LocationProviderMask.NETWORK == LocationProviderMask.NETWORK) { append("[NET]"); space = Char(0) }
             else { if (space != Char(0)) append(space); withStyle(M.labelOff) { append("NET") }; space = ' ' }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (currentMask and LocationProviderMask.FUSED == LocationProviderMask.FUSED) { append("[FUSED]") }
-                else { if (space != Char(0)) append(space); withStyle(M.labelOff) { append("FUSED") } }
+            if (wiFiMonitor.status.isReachable == true) {
+                if (wiFiMonitor.status.isScanAlways == true) { append("[WiFi]") }
+                else { if (space != Char(0)) append(space); withStyle(M.labelOff) { append("WiFi") } }
             }
-            if (currentMask and knownMask.inv() != 0) append("[?]")
+            if (currentMask and LocationProviderMask.ACTIVE_MASK.inv() != 0) append("[?]")
         }
     }
 }

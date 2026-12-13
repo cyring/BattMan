@@ -100,7 +100,7 @@ object M {
         fontStyle = FontStyle.Italic,
         fontWeight = FontWeight.ExtraLight
     )
-    val labelOff: SpanStyle = SpanStyle(color = Color.LightGray)
+    val labelOff: SpanStyle = SpanStyle(color = Color.Gray.copy(alpha = 0.87f))
 }
 
 fun String.waitingStyle(): AnnotatedString = buildAnnotatedString {
