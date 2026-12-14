@@ -1,48 +1,64 @@
 package fr.cyring.battman.battery
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import fr.cyring.battman.MainActivity
+import fr.cyring.battman.EnumTextOrRes
 import fr.cyring.battman.C
 import fr.cyring.battman.R
 import fr.cyring.battman.battery.BatteryMonitor.Companion.updateBatteryLevel
 import fr.cyring.battman.battery.BatteryMonitor.Companion.batteryAlertThreshold
 import fr.cyring.battman.battery.BatteryMonitor.Companion.batteryPercent
+import fr.cyring.battman.ui.components.makeBatteryIcon
 
-const val NOTIFICATION_BATTERY_ALERT_ID = 1001
+enum class NOTIFICATION(val id: Int, val importance: Int, val channel: String, private val sequence: EnumTextOrRes) {
+    BATTERY_ICON(1000, NotificationManager.IMPORTANCE_LOW, "battman_status_icon", EnumTextOrRes.Raw("Status Icon")),
+    BATTERY_ALERT(1001, NotificationManager.IMPORTANCE_HIGH, "battman_battery_alerts", EnumTextOrRes.ResEnum(R.string.battery_alerts_channel_name));
 
-fun showLowBatteryNotification(context: Context, level: Int, id: Int) {
-    val channelId = "battman_battery_alerts"
-    val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-    if (notificationManager != null)
-    {
-        val channel = NotificationChannel(
-            channelId,
-            context.getString(R.string.battery_alerts_channel_name),
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply {
-            description = context.getString(R.string.battery_alerts_channel_desc)
-        }
-        notificationManager.createNotificationChannel(channel)
+    fun channelName(context: Context): CharSequence = sequence.resolve(context)
+}
 
+fun showNotification(context: Context, percentLevel: Int, notify: NOTIFICATION) {
+    fun statusIcon(context: Context, manager: NotificationManager, percentLevel: Int, notify: NOTIFICATION): Notification {
+        manager.createNotificationChannel(
+            NotificationChannel(notify.channel, notify.channelName(context), notify.importance)
+        )
+        val icon = makeBatteryIcon(context, percentLevel)
+        val builder = Notification.Builder(context, notify.channel)
+
+        val notification = builder
+            .setSmallIcon(icon)
+            .setContentTitle("${percentLevel}%")
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .build()
+
+        return notification
+    }
+
+    fun lowBattery(context: Context, manager: NotificationManager, percentLevel: Int, notify: NOTIFICATION): Notification {
+        manager.createNotificationChannel(
+            NotificationChannel(notify.channel, notify.channelName(context), notify.importance).apply {
+                description = context.getString(R.string.battery_alerts_channel_desc)
+            }
+        )
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
         val pendingIntent = PendingIntent.getActivity(
             context, 0, intent, PendingIntent.FLAG_IMMUTABLE
         )
-
         val message = context.getString(R.string.battery_low_alert_text)
 
-        val notification = NotificationCompat.Builder(context, channelId)
+        val notification = NotificationCompat.Builder(context, notify.channel)
             .setSmallIcon(android.R.drawable.ic_lock_idle_low_battery)
-            .setContentTitle(context.getString(R.string.battman_alert_title, level))
+            .setContentTitle(context.getString(R.string.battman_alert_title, percentLevel))
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -50,10 +66,20 @@ fun showLowBatteryNotification(context: Context, level: Int, id: Int) {
             .setAutoCancel(true)
             .build()
 
+        return notification
+    }
+
+    val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+    if (notificationManager != null)
+    {
         try {
-            notificationManager.notify(id, notification)
-        } catch (e: SecurityException) {
-            Toast.makeText(context, "${e.message}", Toast.LENGTH_LONG).show()
+            val notification: Notification = when (notify) {
+                NOTIFICATION.BATTERY_ICON -> statusIcon(context, notificationManager, percentLevel, notify)
+                NOTIFICATION.BATTERY_ALERT -> lowBattery(context, notificationManager, percentLevel, notify)
+            }
+            notificationManager.notify(notify.id, notification)
+        } catch (_: SecurityException) {
+            /* NOP */
         }
     }
 }
@@ -92,15 +118,15 @@ class BatteryEventReceiver : BroadcastReceiver() {
 
             if (isAlertThresholdMet && condition(mask)) {
                 if (maxAlerts == 0 || alertCount < maxAlerts) {
-                    showLowBatteryNotification(context, batteryPercent, NOTIFICATION_BATTERY_ALERT_ID)
+                    showNotification(context, batteryPercent, NOTIFICATION.BATTERY_ALERT)
                     alertShown = true
                     alertCount++
                 }
             } else if (batteryPercent > batteryAlertThreshold) {
-                cancelNotification(context, NOTIFICATION_BATTERY_ALERT_ID)
+                cancelNotification(context, NOTIFICATION.BATTERY_ALERT.id)
                 alertCount = 0
             } else if (alertShown == true) {
-                cancelNotification(context, NOTIFICATION_BATTERY_ALERT_ID)
+                cancelNotification(context, NOTIFICATION.BATTERY_ALERT.id)
             }
         }
 
@@ -120,9 +146,11 @@ class BatteryEventReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BATTERY_CHANGED -> {
                 frontMonitor(context, intent)
+
+                showNotification(context, batteryPercent, NOTIFICATION.BATTERY_ICON)
             }
             Intent.ACTION_POWER_CONNECTED -> {
-                cancelNotification(context, NOTIFICATION_BATTERY_ALERT_ID)
+                cancelNotification(context, NOTIFICATION.BATTERY_ALERT.id)
             }
         }
     }

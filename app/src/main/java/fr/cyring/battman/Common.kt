@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.annotation.StringRes
 import java.util.Locale
 
 object C {
@@ -407,5 +408,15 @@ object Resolver {
         } catch (_: Exception) {
             defaultValue
         }
+    }
+}
+
+sealed interface EnumTextOrRes {
+    data class Raw(val value: CharSequence) : EnumTextOrRes
+    data class ResEnum(@StringRes val resource: Int) : EnumTextOrRes
+
+    fun resolve(context: Context): CharSequence = when (this) {
+        is Raw -> value
+        is ResEnum -> context.getString(resource)
     }
 }
