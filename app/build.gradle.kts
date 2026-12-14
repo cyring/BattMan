@@ -2,10 +2,21 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     // BEGIN(Firebase:Crashlytics)
-    id("com.google.gms.google-services")
-    id("com.google.firebase.crashlytics")
+    id("com.google.gms.google-services") apply false
+    id("com.google.firebase.crashlytics") apply false
     // END(Firebase:Crashlytics)
 }
+
+// BEGIN(Firebase:Crashlytics)
+val enableFirebase: Boolean =
+    (providers.gradleProperty("enableFirebase").orNull)?.toBooleanStrictOrNull() ?: false
+
+if (enableFirebase) {
+    pluginManager.apply("com.google.gms.google-services")
+    pluginManager.apply("com.google.firebase.crashlytics")
+}
+// END(Firebase:Crashlytics)
+
 
 android {
     namespace = "fr.cyring.battman"
@@ -21,6 +32,9 @@ android {
         versionName = "0.37"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // BEGIN(Firebase:Crashlytics)
+        buildConfigField("boolean", "ENABLE_FIREBASE", enableFirebase.toString())
+        // END(Firebase:Crashlytics)
     }
 
     buildTypes {
@@ -67,8 +81,10 @@ dependencies {
     // com.google.mlkit.genai.imagedescription
     implementation(libs.mlkit.genai.image.description)
     // BEGIN(Firebase:Crashlytics)
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.google.firebase.crashlytics)
-    implementation(libs.google.firebase.analytics)
+    if (enableFirebase) {
+        implementation(platform(libs.firebase.bom))
+        implementation(libs.google.firebase.crashlytics)
+        implementation(libs.google.firebase.analytics)
+    }
     // END(Firebase:Crashlytics)
 }

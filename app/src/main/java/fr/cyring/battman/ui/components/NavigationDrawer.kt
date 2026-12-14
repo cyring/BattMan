@@ -635,7 +635,7 @@ fun NavigationDrawer(
                                                 )
                                             }
                                             // BEGIN(Firebase:Crashlytics)
-                                            if (isDebuggable) {
+                                            if (isDebuggable && BuildConfig.ENABLE_FIREBASE) {
                                                 IconButton(
                                                     onClick = {
                                                         onPushDialog(
