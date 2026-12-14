@@ -19,18 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Accessibility
-import androidx.compose.material.icons.filled.Autorenew
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.PowerSettingsNew
-import androidx.compose.material.icons.filled.ResetTv
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -63,6 +51,8 @@ import fr.cyring.battman.R
 import fr.cyring.battman.battery.BatteryMonitor
 import fr.cyring.battman.centralFont
 import fr.cyring.battman.currentLocale
+import fr.cyring.battman.ui.IG
+import fr.cyring.battman.ui.glyphVectorFor
 import kotlinx.coroutines.launch
 import kotlin.collections.indexOf
 import kotlin.collections.indexOfLast
@@ -83,8 +73,8 @@ private val TIME_FORMATTERS: Array<(Int) -> String> = arrayOf(
 )
 
 private val icons = listOf(
-    Icons.Default.Autorenew,
-    Icons.Default.Schedule
+    glyphVectorFor(IG.RENEW),
+    glyphVectorFor(IG.SCHEDULE)
 )
 
 private val maxValue = intArrayOf(
@@ -116,7 +106,7 @@ fun openThemeDialog(
         descriptionRes = R.string.theme_desc,
         onDismissRequest = { },
         onItemSelected = onItemSelected,
-        icon = Icons.Default.Palette
+        icon = glyphVectorFor(IG.THEME)
     )
 }
 
@@ -136,7 +126,7 @@ fun openFontDialog(
         descriptionRes = R.string.accessibility_desc,
         onDismissRequest = { },
         onItemSelected = onItemSelected,
-        icon = Icons.Default.Accessibility
+        icon = glyphVectorFor(IG.ACCESSIBILITY)
     )
 }
 
@@ -186,7 +176,7 @@ fun NavigationDrawer(
                                             }
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Default.Menu,
+                                                imageVector = glyphVectorFor(IG.MENU),
                                                 contentDescription = stringResource(R.string.cd_close_menu),
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
@@ -326,7 +316,7 @@ fun NavigationDrawer(
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Default.NotificationsActive,
+                                                imageVector = glyphVectorFor(IG.THRESHOLD),
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.padding(end = 16.dp)
@@ -388,7 +378,7 @@ fun NavigationDrawer(
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Default.Notifications,
+                                                imageVector = glyphVectorFor(IG.NOTIFICATIONS),
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.padding(end = 16.dp)
@@ -467,7 +457,7 @@ fun NavigationDrawer(
                                             )
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Language,
+                                            imageVector = glyphVectorFor(IG.LANGUAGE),
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.padding(end = 16.dp)
@@ -513,7 +503,7 @@ fun NavigationDrawer(
                                             )
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Palette,
+                                            imageVector = glyphVectorFor(IG.THEME),
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.padding(end = 16.dp)
@@ -561,7 +551,7 @@ fun NavigationDrawer(
                                             )
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Accessibility,
+                                            imageVector = glyphVectorFor(IG.ACCESSIBILITY),
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.padding(end = 16.dp)
@@ -621,7 +611,7 @@ fun NavigationDrawer(
                                                 }
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Default.ResetTv,
+                                                    imageVector = glyphVectorFor(IG.RESET),
                                                     contentDescription = stringResource(R.string.cd_reset_settings),
                                                     tint = MaterialTheme.colorScheme.primary
                                                 )
@@ -633,13 +623,13 @@ fun NavigationDrawer(
                                                             titleRes = R.string.quit_title,
                                                             messageRes = R.string.quit_desc,
                                                             activity = activity,
-                                                            icon = Icons.Default.PowerSettingsNew
+                                                            icon = glyphVectorFor(IG.QUIT)
                                                         )
                                                     )
                                                 }
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Default.PowerSettingsNew,
+                                                    imageVector = glyphVectorFor(IG.QUIT),
                                                     contentDescription = stringResource(R.string.cd_quit_app),
                                                     tint = MaterialTheme.colorScheme.primary
                                                 )
@@ -653,7 +643,7 @@ fun NavigationDrawer(
                                                                 titleRes = R.string.quit_title,
                                                                 messageRes = R.string.quit_crash,
                                                                 activity = activity,
-                                                                icon = Icons.Default.BugReport
+                                                                icon = glyphVectorFor(IG.BUG)
                                                             ) {
                                                                 @Composable
                                                                 override fun QuitButton(
@@ -679,7 +669,7 @@ fun NavigationDrawer(
                                                     }
                                                 ) {
                                                     Icon(
-                                                        imageVector = Icons.Default.BugReport,
+                                                        imageVector = glyphVectorFor(IG.BUG),
                                                         contentDescription = "Crash",
                                                         tint = MaterialTheme.colorScheme.primaryFixedDim
                                                     )

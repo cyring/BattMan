@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +17,8 @@ import androidx.compose.ui.text.style.TextAlign
 import fr.cyring.battman.R
 import fr.cyring.battman.CentralFont
 import fr.cyring.battman.Controller
+import fr.cyring.battman.ui.IG
+import fr.cyring.battman.ui.glyphVectorFor
 
 @Composable
 fun BatteryHeader(
@@ -36,7 +35,7 @@ fun BatteryHeader(
             onClick = onOpenDrawer
         ) {
             Icon(
-                imageVector = Icons.Default.Menu,
+                imageVector = glyphVectorFor(IG.MENU),
                 contentDescription = stringResource(R.string.cd_open_menu),
                 tint = MaterialTheme.colorScheme.primary
             )
@@ -68,7 +67,7 @@ fun BatteryHeader(
             }
         ) {
             Icon(
-                imageVector = Icons.Default.Refresh,
+                imageVector = glyphVectorFor(IG.REFRESH),
                 contentDescription = stringResource(R.string.cd_refresh_report),
                 tint = MaterialTheme.colorScheme.primary
             )

@@ -6,6 +6,8 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -24,7 +26,18 @@ import androidx.compose.ui.unit.em
 
 object IG {
     const val ZAP = "_ZAP_"
+    const val MENU = "_MENU_"
+    const val REFRESH = "_REFRESH_"
+    const val RENEW = "_RENEW_"
+    const val SCHEDULE = "_SCHEDULE_"
+    const val THRESHOLD = "_THRESHOLD_"
+    const val NOTIFICATIONS = "_NOTIFICATIONS_"
+    const val LANGUAGE = "_LANGUAGE_"
     const val THEME = "_THEME_"
+    const val ACCESSIBILITY = "_ACCESSIBILITY_"
+    const val RESET = "_RESET_"
+    const val QUIT = "_QUIT_"
+    const val BUG = "_BUGREPORT_"
     const val ELECTRIC_PLUG = "_ELECTRIC_PLUG_"
     const val BATTERY = "_BATTERY_"
     const val DISPLAY = "_DISPLAY_"
@@ -56,7 +69,18 @@ object IG {
 
 fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.ZAP -> Icons.Default.Bolt
+    IG.MENU -> Icons.Default.Menu
+    IG.REFRESH -> Icons.Default.Refresh
+    IG.RENEW -> Icons.Default.Autorenew
+    IG.SCHEDULE -> Icons.Default.Schedule
+    IG.THRESHOLD -> Icons.Default.NotificationsActive
+    IG.NOTIFICATIONS -> Icons.Default.Notifications
+    IG.LANGUAGE -> Icons.Default.Language
     IG.THEME -> Icons.Default.Palette
+    IG.ACCESSIBILITY -> Icons.Default.Accessibility
+    IG.RESET -> Icons.Default.ResetTv
+    IG.QUIT -> Icons.Default.PowerSettingsNew
+    IG.BUG -> Icons.Default.BugReport
     IG.ELECTRIC_PLUG -> Icons.Default.Power
     IG.BATTERY -> Icons.Default.BatteryChargingFull
     IG.DISPLAY -> Icons.Default.BrightnessHigh
@@ -85,6 +109,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
 }
 
 val defaultInlineGlyphIds = listOf(
+    IG.THEME,
     IG.ARROW_DOWN,
     IG.ARROW_UP,
     IG.NETWORK,

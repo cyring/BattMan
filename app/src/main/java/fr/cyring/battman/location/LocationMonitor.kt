@@ -99,6 +99,7 @@ class LocationMonitor(private val context: Context) {
         }
         return buildAnnotatedString {
             var space: Char
+
             appendInlineIcon(IG.GPS, context.getString(R.string._gps_))
             append(' ')
 

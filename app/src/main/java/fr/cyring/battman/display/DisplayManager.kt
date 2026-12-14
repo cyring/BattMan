@@ -219,6 +219,9 @@ object Display {
         val themeMode = Preferences.getInt(ctx, "themeMode", C.THEME_SYSTEM)
         var space: Char
 
+        appendInlineIcon(IG.THEME)
+        append(' ')
+
         if (display.darkState) { append("[SYS]"); space = Char(0) }
         else { withStyle(M.labelOff) { append("SYS") }; space = ' ' }
 
