@@ -1,11 +1,16 @@
 package fr.cyring.battman
 
+import android.Manifest.permission
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Color.TRANSPARENT
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -60,8 +65,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -74,6 +80,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.core.view.WindowInsetsControllerCompat
 import fr.cyring.battman.CentralColor.AlertBattery
 import fr.cyring.battman.battery.BatteryEventReceiver
 import fr.cyring.battman.battery.BatteryMonitor
@@ -164,7 +171,7 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
 
         fun mapStyle(
             options: Array<TextStyle>,
-            fontFamily: androidx.compose.ui.text.font.FontFamily = androidx.compose.ui.text.font.FontFamily.Default
+            fontFamily: FontFamily = FontFamily.Default
         ): TextStyle {
             val baseStyle = options.getOrElse(fontSizeMode) { options[1] }
             return baseStyle.copy(fontFamily = fontFamily)
@@ -177,7 +184,7 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
                 /* FONT_SIZE_MEDIUM */  typography.bodyMedium,
                 /* FONT_SIZE_LARGE  */  typography.bodyLarge.copy(fontSize = (typography.bodyLarge.fontSize.value * 1.25f).sp)
             ),
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+            fontFamily = FontFamily.Monospace
         )
 
         val menuStyle = mapStyle(
@@ -187,7 +194,7 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
                 typography.titleMedium,
                 typography.titleLarge
             ),
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Default
+            fontFamily = FontFamily.Default
         )
 
         val captionStyle = mapStyle(
@@ -197,7 +204,7 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
                 typography.titleMedium,
                 typography.titleMedium
             ),
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Default
+            fontFamily = FontFamily.Default
         )
 
         val dialogTitleStyle = mapStyle(
@@ -207,7 +214,7 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
                 typography.titleMedium,
                 typography.titleLarge
             ),
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Default
+            fontFamily = FontFamily.Default
         )
 
         val dialogButtonStyle = mapStyle(
@@ -217,7 +224,7 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
                 typography.bodyMedium,
                 typography.bodyLarge
             ),
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Default
+            fontFamily = FontFamily.Default
         )
 
         val dialogDescStyle = mapStyle(
@@ -227,7 +234,7 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
                 typography.bodySmall,
                 typography.bodyMedium
             ),
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Default
+            fontFamily = FontFamily.Default
         )
 
         val minReportFontSize = arrayOf(
@@ -244,7 +251,7 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
             minReportFontSize = minReportFontSize,
             expressionStyle = reportStyle.copy(fontSize = reportStyle.fontSize * 0.75f),
             sysInfoStyle = typography.bodySmall.copy(
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                fontFamily = FontFamily.Monospace
             ),
             menuStyle = menuStyle,
             captionStyle = captionStyle,
@@ -313,18 +320,13 @@ class MainActivity : ComponentActivity() {
 
     private fun applySystemBarsStyle(darkTheme: Boolean) {
         val barStyle = if (darkTheme) {
-            androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            SystemBarStyle.dark(TRANSPARENT)
         } else {
-            androidx.activity.SystemBarStyle.light(
-                android.graphics.Color.TRANSPARENT,
-                android.graphics.Color.TRANSPARENT
-            )
+            SystemBarStyle.light(TRANSPARENT, TRANSPARENT)
         }
-        enableEdgeToEdge(
-            statusBarStyle = barStyle,
-            navigationBarStyle = barStyle
-        )
-        val controllerCompat = androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+
+        val controllerCompat = WindowInsetsControllerCompat(window, window.decorView)
         controllerCompat.isAppearanceLightStatusBars = !darkTheme
         controllerCompat.isAppearanceLightNavigationBars = !darkTheme
     }
@@ -335,16 +337,16 @@ class MainActivity : ComponentActivity() {
         val initialDarkTheme = when (controller.themeMode) {
             C.THEME_LIGHT -> false
             C.THEME_DARK -> true
-            else -> (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-                    android.content.res.Configuration.UI_MODE_NIGHT_YES
+            else -> (resources.configuration.uiMode
+                    and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         }
         applySystemBarsStyle(initialDarkTheme)
 
         controller.init(this, resources.configuration)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
+            if (checkSelfPermission(permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(permission.POST_NOTIFICATIONS), 101)
             }
         }
 

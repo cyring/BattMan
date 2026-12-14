@@ -16,7 +16,9 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import fr.cyring.battman.C
 import fr.cyring.battman.M
+import fr.cyring.battman.Preferences
 import fr.cyring.battman.R
 import fr.cyring.battman.ui.IG
 import fr.cyring.battman.ui.appendInlineIcon
@@ -213,8 +215,16 @@ object Display {
     fun buildAdaptiveMode(ctx: Context, display: DisplayInfo): AnnotatedString =
         AnnotatedString(ctx.getString(if (display.adaptive) R.string.yes else R.string.no))
 
-    fun buildDarkTheme(ctx: Context, display: DisplayInfo): AnnotatedString =
-        AnnotatedString(ctx.getString(if (display.darkState) R.string.yes else R.string.no))
+    fun buildDarkTheme(ctx: Context, display: DisplayInfo) = buildAnnotatedString {
+        val themeMode = Preferences.getInt(ctx, "themeMode", C.THEME_SYSTEM)
+        var space: Char
+
+        if (display.darkState) { append("[SYS]"); space = Char(0) }
+        else { withStyle(M.labelOff) { append("SYS") }; space = ' ' }
+
+        if (themeMode == C.THEME_DARK)  { append("[APP]") }
+        else { if (space != Char(0)) append(space); withStyle(M.labelOff) { append("APP") } }
+    }
 
     fun buildNightLight(ctx: Context, display: DisplayInfo): AnnotatedString =
         AnnotatedString(ctx.getString(if (display.nightState == true) R.string.activated else R.string.deactivated))
@@ -302,7 +312,7 @@ object Display {
                 else { if (space != Char(0)) append(space); withStyle(M.labelOff) { append("WLS") }; space = ' ' }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    if (display.stayAwake and BatteryManager.BATTERY_PLUGGED_DOCK == BatteryManager.BATTERY_PLUGGED_DOCK) { append("[DOCK]"); space = Char(0) }
+                    if (display.stayAwake and BatteryManager.BATTERY_PLUGGED_DOCK == BatteryManager.BATTERY_PLUGGED_DOCK) { append("[DOCK]") }
                     else { if (space != Char(0)) append(space); withStyle(M.labelOff) { append("DOCK") } }
                 }
                 if (display.stayAwake and allMASK.inv() != 0) append("[?]")
