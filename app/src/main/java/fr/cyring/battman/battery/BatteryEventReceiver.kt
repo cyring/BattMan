@@ -19,7 +19,7 @@ import fr.cyring.battman.battery.BatteryMonitor.Companion.batteryStatusBar
 import fr.cyring.battman.ui.components.makeBatteryIcon
 
 enum class NOTIFICATION(val id: Int, val importance: Int, val channel: String, private val sequence: EnumTextOrRes) {
-    BATTERY_ICON(1000, NotificationManager.IMPORTANCE_LOW, "battman_status_icon", EnumTextOrRes.Raw("Status Icon")),
+    BATTERY_ICON(1000, NotificationManager.IMPORTANCE_DEFAULT, "battman_status_icon", EnumTextOrRes.Raw("Status Icon")),
     BATTERY_ALERT(1001, NotificationManager.IMPORTANCE_HIGH, "battman_battery_alerts", EnumTextOrRes.ResEnum(R.string.battery_alerts_channel_name));
 
     fun channelName(context: Context): CharSequence = sequence.resolve(context)
@@ -28,7 +28,11 @@ enum class NOTIFICATION(val id: Int, val importance: Int, val channel: String, p
 fun showNotification(context: Context, percentLevel: Int, notify: NOTIFICATION) {
     fun statusIcon(context: Context, manager: NotificationManager, percentLevel: Int, notify: NOTIFICATION): Notification {
         manager.createNotificationChannel(
-            NotificationChannel(notify.channel, notify.channelName(context), notify.importance)
+            NotificationChannel(notify.channel, notify.channelName(context), notify.importance).apply {
+                enableVibration(false)
+                setShowBadge(false)
+                setSound(null, null)
+            }
         )
         val icon = makeBatteryIcon(context, percentLevel)
         val builder = Notification.Builder(context, notify.channel)
@@ -36,6 +40,7 @@ fun showNotification(context: Context, percentLevel: Int, notify: NOTIFICATION) 
         val notification = builder
             .setSmallIcon(icon)
             .setContentTitle("${percentLevel}%")
+            .setGroup(notify.channel)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()
@@ -61,6 +66,7 @@ fun showNotification(context: Context, percentLevel: Int, notify: NOTIFICATION) 
             .setSmallIcon(android.R.drawable.ic_lock_idle_low_battery)
             .setContentTitle(context.getString(R.string.battman_alert_title, percentLevel))
             .setContentText(message)
+            .setGroup(notify.channel)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)
