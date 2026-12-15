@@ -9,6 +9,7 @@ import android.text.format.DateFormat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
@@ -17,6 +18,7 @@ import fr.cyring.battman.C
 import fr.cyring.battman.Controller
 import fr.cyring.battman.R
 import fr.cyring.battman.Preferences
+import fr.cyring.battman.battery.BatteryEventReceiver.Companion.cancelNotification
 import fr.cyring.battman.waitingStyle
 import fr.cyring.battman.ui.appendInlineIcon
 import fr.cyring.battman.ui.IG
@@ -54,6 +56,7 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
         var batteryAlertThreshold by mutableIntStateOf(C.BATTERY_ALERT_THRESHOLD)
         var maxAlerts by mutableIntStateOf(C.DEFAULT_MAX_ALERTS)
         var batteryPercent by mutableIntStateOf(100)
+        var batteryStatusBar by mutableStateOf(false)
         var previousPercent = -1
 
         var batteryTrendMask: Int = BatteryTrendMask.TREND_UNCHANGED
@@ -99,8 +102,11 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
 
     init {
         batteryAlertThreshold = Preferences.getIntInBounds(context, "batteryAlertThreshold", C.MIN_ALERT_THRESHOLD, C.MAX_ALERT_THRESHOLD, C.BATTERY_ALERT_THRESHOLD)
+
         maxAlerts = Preferences.getIntInBounds(context, "maxAlerts", C.MIN_MAX_ALERTS, C.MAX_MAX_ALERTS, C.DEFAULT_MAX_ALERTS)
         BatteryEventReceiver.maxAlerts = maxAlerts
+
+        batteryStatusBar = Preferences.getBoolean(context, "batteryStatusBar", false)
     }
 
     fun updateBatteryAlertThreshold(context: Context, value: Int) {
@@ -113,6 +119,16 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
         BatteryEventReceiver.maxAlerts = value
         BatteryEventReceiver.resetAlertCount()
         Preferences.putInt(context, "maxAlerts", value)
+    }
+
+    fun toggleBatteryStatusBar(context: Context) {
+        batteryStatusBar = batteryStatusBar.not()
+        if (batteryStatusBar == false) {
+            cancelNotification(context, NOTIFICATION.BATTERY_ICON.id)
+        } else {
+            showNotification(context, batteryPercent, NOTIFICATION.BATTERY_ICON)
+        }
+        Preferences.putBoolean(context, "batteryStatusBar", batteryStatusBar)
     }
 
     fun buildWaitingText(context: Context): AnnotatedString = buildAnnotatedString {

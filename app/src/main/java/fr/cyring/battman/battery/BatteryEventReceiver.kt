@@ -15,6 +15,7 @@ import fr.cyring.battman.R
 import fr.cyring.battman.battery.BatteryMonitor.Companion.updateBatteryLevel
 import fr.cyring.battman.battery.BatteryMonitor.Companion.batteryAlertThreshold
 import fr.cyring.battman.battery.BatteryMonitor.Companion.batteryPercent
+import fr.cyring.battman.battery.BatteryMonitor.Companion.batteryStatusBar
 import fr.cyring.battman.ui.components.makeBatteryIcon
 
 enum class NOTIFICATION(val id: Int, val importance: Int, val channel: String, private val sequence: EnumTextOrRes) {
@@ -136,10 +137,14 @@ class BatteryEventReceiver : BroadcastReceiver() {
                         (mask and (BatteryTrendMask.STATE_CHARGING or BatteryTrendMask.STATE_FULL)) == 0
             }
 
-        fun agentMonitor(context: Context, intent: Intent) =
+        fun agentMonitor(context: Context, intent: Intent) {
             evaluateBatteryAlert(context, intent) { mask ->
                 (mask and (BatteryTrendMask.STATE_DISCHARGING or BatteryTrendMask.STATE_NOT_CHARGING)) != 0
             }
+            if (batteryStatusBar == true) {
+                showNotification(context, batteryPercent, NOTIFICATION.BATTERY_ICON)
+            }
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -147,7 +152,9 @@ class BatteryEventReceiver : BroadcastReceiver() {
             Intent.ACTION_BATTERY_CHANGED -> {
                 frontMonitor(context, intent)
 
-                showNotification(context, batteryPercent, NOTIFICATION.BATTERY_ICON)
+                if (batteryStatusBar == true) {
+                    showNotification(context, batteryPercent, NOTIFICATION.BATTERY_ICON)
+                }
             }
             Intent.ACTION_POWER_CONNECTED -> {
                 cancelNotification(context, NOTIFICATION.BATTERY_ALERT.id)

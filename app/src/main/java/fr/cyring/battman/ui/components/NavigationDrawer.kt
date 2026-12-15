@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,6 +30,7 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -416,6 +419,43 @@ fun NavigationDrawer(
                                                 stateDescription = maxAlertsState
                                             }
                                     )
+                                    HorizontalDivider()
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .toggleable(
+                                                value = BatteryMonitor.batteryStatusBar,
+                                                role = Role.Switch,
+                                                onValueChange = {
+                                                    batteryMonitor.toggleBatteryStatusBar(context)
+                                                }
+                                            )
+                                            .padding(
+                                                horizontal = 24.dp,
+                                                vertical = fontConfig.lineHeight
+                                            )
+                                    ) {
+                                        Icon(
+                                            imageVector = glyphVectorFor(IG.STATUS_BAR),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.padding(end = 16.dp)
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.status_bar),
+                                            style = fontConfig.menuStyle,
+                                            modifier = Modifier.weight(1f),
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Switch(
+                                            checked = BatteryMonitor.batteryStatusBar,
+                                            onCheckedChange = null
+                                        )
+                                    }
                                     HorizontalDivider()
 
                                     val currentLocale = currentLocale(LocalConfiguration.current)

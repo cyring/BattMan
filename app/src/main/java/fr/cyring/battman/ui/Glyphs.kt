@@ -32,6 +32,7 @@ object IG {
     const val SCHEDULE = "_SCHEDULE_"
     const val THRESHOLD = "_THRESHOLD_"
     const val NOTIFICATIONS = "_NOTIFICATIONS_"
+    const val STATUS_BAR = "_STATUS_BAR_"
     const val LANGUAGE = "_LANGUAGE_"
     const val THEME = "_THEME_"
     const val ACCESSIBILITY = "_ACCESSIBILITY_"
@@ -75,6 +76,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.SCHEDULE -> Icons.Default.Schedule
     IG.THRESHOLD -> Icons.Default.NotificationsActive
     IG.NOTIFICATIONS -> Icons.Default.Notifications
+    IG.STATUS_BAR -> Icons.Default.Battery4Bar
     IG.LANGUAGE -> Icons.Default.Language
     IG.THEME -> Icons.Default.Palette
     IG.ACCESSIBILITY -> Icons.Default.Accessibility

@@ -147,6 +147,7 @@
     <string name="battery_low_alert_text">Time to plug in!</string>
     <string name="battery_alert_threshold">Alert Threshold</string>
     <string name="max_alerts">Max Alerts</string>
+    <string name="status_bar">Status bar</string>
     <string name="language">Language</string>
     <string name="theme">Theme</string>
     <string name="theme_system">System</string>
