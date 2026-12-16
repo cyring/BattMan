@@ -98,11 +98,11 @@ class Controller(application: Application) : AndroidViewModel(application) {
 
     private var refreshJob: Job? = null
 
-    fun init(context: Context, configuration: Configuration) {
+    fun init(configuration: Configuration) {
         // Initialize tongue from System query
         tongue[C.CASE_FOCUS] = currentLocale(configuration)
         // Initialize the store of default rule expressions
-        RuleStore.init(context)
+        RuleStore.init(appContext)
         // Initialize the Battery monitoring
         batteryMonitor = BatteryMonitor(appContext, this)
         // Launch coroutines to probe AI implementations
@@ -126,7 +126,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
                         refreshJob = viewModelScope.launch {
                             while (true) {
                                 delay(time.milliseconds)
-                                refreshReport(context)
+                                refreshReport(appContext)
                             }
                         }
                     }
@@ -134,7 +134,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun buildReportData(context: Context) {
+    private fun buildReportData(context: Context = appContext) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val intent: Intent? = context.registerReceiver(null, filter)
 
@@ -157,7 +157,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    private fun updateReportData(context: Context) {
+    private fun updateReportData(context: Context = appContext) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val intent: Intent? = context.registerReceiver(null, filter)
         if (intent != null) {
@@ -181,7 +181,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun refreshReport(context: Context, rebuild: Boolean = false) {
+    fun refreshReport(context: Context = appContext, rebuild: Boolean = false) {
         if (rebuild == true) {
             report = emptyList()
         }

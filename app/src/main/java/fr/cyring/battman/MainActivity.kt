@@ -8,7 +8,6 @@ import android.content.res.Configuration
 import android.graphics.Color.TRANSPARENT
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -279,8 +278,8 @@ class MainActivity : ComponentActivity() {
 
         try {
             unregisterReceiver(batteryEventReceiver)
-        } catch (e: Exception) {
-            Toast.makeText(this@MainActivity, "${e.message}", Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
+            /* NOP */
         }
 
         controller.stopTorchMonitoring()
@@ -342,7 +341,7 @@ class MainActivity : ComponentActivity() {
         }
         applySystemBarsStyle(initialDarkTheme)
 
-        controller.init(this, resources.configuration)
+        controller.init(resources.configuration)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
