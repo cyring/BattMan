@@ -1,4 +1,5 @@
 <resources>
+    <string name="language" translatable="true">en</string>
     <string name="_zap_" translatable="false">\u26A1</string>
     <string name="_electric_plug_" translatable="false">\uD83D\uDD0C</string>
     <string name="_battery_" translatable="false">\uD83D\uDD0B</string>
@@ -148,7 +149,7 @@
     <string name="battery_alert_threshold">Alert Threshold</string>
     <string name="max_alerts">Max Alerts</string>
     <string name="status_bar">Status bar</string>
-    <string name="language">Language</string>
+    <string name="menu_lang">Language</string>
     <string name="theme">Theme</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>

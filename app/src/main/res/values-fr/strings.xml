@@ -1,4 +1,5 @@
 <resources>
+    <string name="language" translatable="true">fr</string>
     <string name="app_name">BattMan</string>
     <string name="subtitle">Le gestionnaire de batterie</string>
     <string name="level">Niveau</string>
@@ -116,7 +117,7 @@
     <string name="battery_alert_threshold">Seuil d\'alerte</string>
     <string name="max_alerts">Alertes max</string>
     <string name="status_bar">Barre d\'état</string>
-    <string name="language">Langue</string>
+    <string name="menu_lang">Langue</string>
     <string name="theme">Thème</string>
     <string name="theme_system">Système</string>
     <string name="theme_light">Clair</string>

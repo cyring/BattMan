@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -50,10 +49,14 @@ import fr.cyring.battman.BuildConfig
 import fr.cyring.battman.C
 import fr.cyring.battman.CentralFont
 import fr.cyring.battman.Controller
+import fr.cyring.battman.MainActivity
+import fr.cyring.battman.Preferences
 import fr.cyring.battman.R
 import fr.cyring.battman.battery.BatteryMonitor
 import fr.cyring.battman.centralFont
 import fr.cyring.battman.currentLocale
+import fr.cyring.battman.languageList
+import fr.cyring.battman.restoreLocaleFromTag
 import fr.cyring.battman.ui.IG
 import fr.cyring.battman.ui.glyphVectorFor
 import kotlinx.coroutines.launch
@@ -97,13 +100,13 @@ private val unitMultipliers = longArrayOf(1000L, 60_000L)
 fun openThemeDialog(
     themeMode: Int,
     onItemSelected: (Int) -> Unit
-): SelectionDialog {
+): SelectionDialog<Int> {
     return SelectionDialog(
         titleRes = R.string.theme,
         cells = listOf(
-            SelectionCell(R.string.theme_light, C.THEME_LIGHT),
-            SelectionCell(R.string.theme_dark, C.THEME_DARK),
-            SelectionCell(R.string.theme_system, C.THEME_SYSTEM)
+            SelectionCell.Resource(R.string.theme_light, C.THEME_LIGHT),
+            SelectionCell.Resource(R.string.theme_dark, C.THEME_DARK),
+            SelectionCell.Resource(R.string.theme_system, C.THEME_SYSTEM)
         ),
         selectedVal = themeMode,
         descriptionRes = R.string.theme_desc,
@@ -116,14 +119,14 @@ fun openThemeDialog(
 fun openFontDialog(
     fontSizeMode: Int,
     onItemSelected: (Int) -> Unit
-): SelectionDialog {
+): SelectionDialog<Int> {
     return SelectionDialog(
         titleRes = R.string.accessibility,
         cells = listOf(
-            SelectionCell(R.string.accessibility_small, C.FONT_SIZE_SMALL),
-            SelectionCell(R.string.accessibility_medium, C.FONT_SIZE_MEDIUM),
-            SelectionCell(R.string.accessibility_large, C.FONT_SIZE_LARGE),
-            SelectionCell(R.string.theme_system, C.FONT_SIZE_SYSTEM)
+            SelectionCell.Resource(R.string.accessibility_small, C.FONT_SIZE_SMALL),
+            SelectionCell.Resource(R.string.accessibility_medium, C.FONT_SIZE_MEDIUM),
+            SelectionCell.Resource(R.string.accessibility_large, C.FONT_SIZE_LARGE),
+            SelectionCell.Resource(R.string.theme_system, C.FONT_SIZE_SYSTEM)
         ),
         selectedVal = fontSizeMode,
         descriptionRes = R.string.accessibility_desc,
@@ -133,9 +136,35 @@ fun openFontDialog(
     )
 }
 
+fun openLangDialog(
+    langList: List<String>,
+    selectedLang: String,
+    onItemSelected: (String) -> Unit
+): SelectionDialog<String> {
+    val cells = langList.map { code ->
+        val loc = java.util.Locale.forLanguageTag(code)
+        val display = loc.getDisplayLanguage(loc)
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(loc) else it.toString() }
+            .ifEmpty { code }
+        SelectionCell.Label(
+            label = display,
+            value = code
+        )
+    }
+    return SelectionDialog(
+        titleRes = R.string.menu_lang,
+        cells = cells,
+        selectedVal = selectedLang,
+        onDismissRequest = { },
+        onItemSelected = onItemSelected,
+        icon = glyphVectorFor(IG.LANGUAGE)
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NavigationDrawer(
+    mainActivity: MainActivity,
     controller: Controller,
     drawerState: DrawerState,
     batteryMonitor: BatteryMonitor,
@@ -461,34 +490,57 @@ fun NavigationDrawer(
                                     val currentLocale = currentLocale(LocalConfiguration.current)
                                     val currentLanguageName = currentLocale.getDisplayLanguage(currentLocale).replaceFirstChar { it.uppercase() }
 
+                                    val configuration = LocalConfiguration.current
+
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clickable {
-                                                var isSupported = false
-                                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                                    val intent =
-                                                        Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
-                                                            data = Uri.fromParts(
-                                                                "package",
-                                                                context.packageName,
-                                                                null
+                                                fun showFallbackLangDialogOrToast() {
+                                                    val langList = languageList(context)
+                                                    if (langList.isNotEmpty()) {
+                                                        val currentTag = currentLocale(configuration).language.ifEmpty { "en" }
+                                                        onPushDialog(
+                                                            openLangDialog(
+                                                                langList = langList,
+                                                                selectedLang = currentTag,
+                                                                onItemSelected = { newLanguageTag ->
+                                                                    Preferences.putString(context, "appLanguage", newLanguageTag)
+
+                                                                    restoreLocaleFromTag(
+                                                                        ctx = mainActivity,
+                                                                        cfg = configuration,
+                                                                        languageTag = newLanguageTag,
+                                                                        targetContext = mainActivity.applicationContext,
+                                                                        langList = langList
+                                                                    )
+
+                                                                    controller.refreshReport(mainActivity, rebuild = true)
+                                                                    mainActivity.recreate()
+                                                                }
                                                             )
-                                                        }
-                                                    try {
-                                                        context.startActivity(intent)
-                                                        isSupported = true
-                                                    } catch (_: Exception) {
-                                                        isSupported = false
+                                                        )
+                                                    } else {
+                                                        Toast.makeText(context, R.string.unsupported, Toast.LENGTH_SHORT).show()
                                                     }
                                                 }
-                                                if (isSupported == false) {
-                                                    Toast.makeText(
-                                                        context,
-                                                        R.string.unsupported,
-                                                        Toast.LENGTH_SHORT
-                                                    ).show()
+
+                                                var launchedSystemSettings = false
+                                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                                    val intent = Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
+                                                        data = Uri.fromParts("package", context.packageName, null)
+                                                    }
+                                                    try {
+                                                        context.startActivity(intent)
+                                                        launchedSystemSettings = true
+                                                    } catch (_: Exception) {
+                                                        launchedSystemSettings = false
+                                                    }
+                                                }
+
+                                                if (launchedSystemSettings == false) {
+                                                    showFallbackLangDialogOrToast()
                                                 }
                                             }
                                             .padding(
@@ -503,7 +555,7 @@ fun NavigationDrawer(
                                             modifier = Modifier.padding(end = 16.dp)
                                         )
                                         Text(
-                                            text = stringResource(R.string.language),
+                                            text = stringResource(R.string.menu_lang),
                                             style = fontConfig.menuStyle,
                                             modifier = Modifier.weight(1f),
                                             maxLines = 1,
@@ -614,7 +666,6 @@ fun NavigationDrawer(
 
                                 Column {
                                     HorizontalDivider()
-                                    val activity = LocalActivity.current
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier
@@ -662,7 +713,7 @@ fun NavigationDrawer(
                                                         QuitDialog(
                                                             titleRes = R.string.quit_title,
                                                             messageRes = R.string.quit_desc,
-                                                            activity = activity,
+                                                            activity = mainActivity,
                                                             icon = glyphVectorFor(IG.QUIT)
                                                         )
                                                     )
@@ -682,7 +733,7 @@ fun NavigationDrawer(
                                                             object : QuitDialog(
                                                                 titleRes = R.string.quit_title,
                                                                 messageRes = R.string.quit_crash,
-                                                                activity = activity,
+                                                                activity = mainActivity,
                                                                 icon = glyphVectorFor(IG.BUG)
                                                             ) {
                                                                 @Composable

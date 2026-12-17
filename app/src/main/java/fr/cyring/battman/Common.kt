@@ -122,6 +122,75 @@ fun currentLocale(cfg: Configuration): Locale {
     }
 }
 
+private var cachedLanguageList: List<String>? = null
+
+fun languageList(ctx: Context): List<String> {
+    cachedLanguageList?.let { return it }
+
+    val baseConfig = ctx.resources.configuration
+    val seenLanguages = mutableSetOf<String>()
+
+    val result = buildList {
+        for (loc in Locale.getAvailableLocales()) {
+            val lang = loc.language
+            if (lang.isEmpty() || seenLanguages.add(lang) == false) {
+                continue
+            }
+            val cfg = Configuration(baseConfig).apply { setLocale(loc) }
+            val code = ctx.createConfigurationContext(cfg)
+                .getString(R.string.language)
+                .trim()
+            if (code.isNotEmpty() && code !in this) {
+                add(code)
+            }
+        }
+    }
+
+    cachedLanguageList = result
+    return result
+}
+
+fun restoreLocaleFromTag(
+    ctx: Context,
+    cfg: Configuration,
+    languageTag: String,
+    targetContext: Context = ctx,
+    langList: List<String> = languageList(ctx)
+): Configuration {
+    val targetLocale = Locale.forLanguageTag(languageTag)
+    if (targetLocale.language.isEmpty()) {
+        return cfg
+    }
+
+    val orderedLocales = buildList {
+        add(targetLocale)
+        for (code in langList) {
+            val loc = Locale.forLanguageTag(code)
+            val sameLanguage = loc.language.equals(targetLocale.language, ignoreCase = true)
+            val sameExactTag = loc.toLanguageTag().equals(targetLocale.toLanguageTag(), ignoreCase = true)
+            if (sameLanguage == false && sameExactTag == false) {
+                add(loc)
+            }
+        }
+    }
+
+    Locale.setDefault(orderedLocales.first())
+
+    val config = Configuration(cfg).apply {
+        setLocales(android.os.LocaleList(*orderedLocales.toTypedArray()))
+    }
+
+    @Suppress("DEPRECATION")
+    targetContext.resources.updateConfiguration(config, targetContext.resources.displayMetrics)
+
+    if (ctx !== targetContext) {
+        @Suppress("DEPRECATION")
+        ctx.resources.updateConfiguration(config, ctx.resources.displayMetrics)
+    }
+
+    return config
+}
+
 enum class Net {
     UNAVAILABLE,
     DISCONNECTED,

@@ -39,10 +39,19 @@ import fr.cyring.battman.CentralFont
 import fr.cyring.battman.Controller
 import fr.cyring.battman.R
 
-data class SelectionCell (
-    val resource: Int,
-    val value: Int
-)
+sealed interface SelectionCell {
+    val value: Any
+
+    data class Resource(
+        val resource: Int,
+        override val value: Int
+    ) : SelectionCell
+
+    data class Label(
+        val label: String,
+        override val value: String
+    ) : SelectionCell
+}
 
 open class BasicDialog(
     open val titleRes: Int,
@@ -78,13 +87,13 @@ open class BasicDialog(
     }
 }
 
-open class SelectionDialogContent(
+open class SelectionDialogContent<T>(
     override val titleRes: Int,
     val cells: List<SelectionCell>,
-    val selectedVal: Int,
+    val selectedVal: T,
     val descriptionRes: Int? = null,
     val onDismissRequest: () -> Unit,
-    val onItemSelected: (Int) -> Unit,
+    val onItemSelected: (T) -> Unit,
     override val icon: ImageVector? = null
 ) : BasicDialog(titleRes, icon) {
     @Composable
@@ -169,7 +178,8 @@ open class SelectionDialogContent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    onItemSelected(cell.value)
+                                    @Suppress("UNCHECKED_CAST")
+                                    onItemSelected(cell.value as T)
                                     dismissAction()
                                 }
                                 .padding(vertical = 12.dp),
@@ -180,10 +190,18 @@ open class SelectionDialogContent(
                                 onClick = null
                             )
                             Spacer(modifier = Modifier.width(16.dp))
-                            Text(
-                                text = stringResource(cell.resource),
-                                style = fontConfig.dialogStyle.button
-                            )
+
+                            when (cell) {
+                                is SelectionCell.Resource -> Text(
+                                    text = stringResource(cell.resource),
+                                    style = fontConfig.dialogStyle.button
+                                )
+
+                                is SelectionCell.Label -> Text(
+                                    text = cell.label,
+                                    style = fontConfig.dialogStyle.button
+                                )
+                            }
                         }
                     }
 
@@ -210,15 +228,15 @@ open class SelectionDialogContent(
     }
 }
 
-class SelectionDialog(
+class SelectionDialog<T>(
     override val titleRes: Int,
     cells: List<SelectionCell>,
-    selectedVal: Int,
+    selectedVal: T,
     descriptionRes: Int? = null,
     onDismissRequest: () -> Unit,
-    onItemSelected: (Int) -> Unit,
+    onItemSelected: (T) -> Unit,
     override val icon: ImageVector? = null
-) : SelectionDialogContent(
+) : SelectionDialogContent<T>(
     titleRes = titleRes,
     cells = cells,
     selectedVal = selectedVal,

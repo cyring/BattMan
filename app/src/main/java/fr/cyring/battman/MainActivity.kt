@@ -333,6 +333,18 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            val savedLang = Preferences.getString(this, "appLanguage")
+            if (savedLang.isNullOrEmpty() == false) {
+                restoreLocaleFromTag(
+                    ctx = this,
+                    cfg = resources.configuration,
+                    languageTag = savedLang,
+                    targetContext = applicationContext
+                )
+            }
+        }
+
         val initialDarkTheme = when (controller.themeMode) {
             C.THEME_LIGHT -> false
             C.THEME_DARK -> true
@@ -571,6 +583,7 @@ class MainActivity : ComponentActivity() {
                 Box(modifier = Modifier.fillMaxSize()) {
                     bootSplash.Run(fadeDurationMs = 2700) {
                         NavigationDrawer(
+                            mainActivity = this@MainActivity,
                             controller = controller,
                             drawerState = drawerState,
                             batteryMonitor = batteryMonitor,
