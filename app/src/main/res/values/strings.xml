@@ -87,6 +87,14 @@
     <string name="touchscreen">Touch screen</string>
     <string name="finger">Finger</string>
     <string name="notouch">Non-touch</string>
+    <string name="ui">User Interface</string>
+    <string name="ui_normal" translatable="false">Normal</string>
+    <string name="ui_desk" translatable="false">Desk</string>
+    <string name="ui_car" translatable="false">Car</string>
+    <string name="ui_television" translatable="false">TV</string>
+    <string name="ui_appliance" translatable="false">Device</string>
+    <string name="ui_watch" translatable="false">Watch</string>
+    <string name="ui_vr_headset" translatable="false">VR</string>
     <string name="refresh_rate">Smooth display</string>
     <string name="resolution">Resolution</string>
     <string name="density">Density</string>

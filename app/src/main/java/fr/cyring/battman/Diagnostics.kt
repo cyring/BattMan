@@ -150,6 +150,7 @@ object Diagnostics {
         deepRow[C.DARK_MOD].value = Display.buildDarkTheme(context, display)
         deepRow[C.NIGHT_LT].value = Display.buildNightLight(context, display)
         deepRow[C.TOUCH].value = Display.buildTouchScreen(context, display)
+        deepRow[C.UI_MODE].value = Display.buildUiMode(context, display)
         deepRow[C.SMOOTH].value = Display.buildSmoothDisplay(context, display)
         deepRow[C.DISP_RES].value = Display.buildResolutionMetrics(display)
         deepRow[C.DENSITY].value = Display.buildDensityMetrics(context, display)
@@ -291,6 +292,7 @@ object Diagnostics {
             /* DARK_MOD */  row(R.string.mode_dark, Display.buildDarkTheme(context, display)),
             /* NIGHT_LT */  row(R.string.night_light, Display.buildNightLight(context, display)),
             /* TOUCH    */  row(R.string.touchscreen, Display.buildTouchScreen(context, display)),
+            /* UI_MODE  */  row(R.string.ui, Display.buildUiMode(context, display)),
             /* SMOOTH   */  row(R.string.refresh_rate, Display.buildSmoothDisplay(context, display)),
             /* DISP_RES */  row(R.string.resolution, Display.buildResolutionMetrics(display)),
             /* DENSITY  */  row(R.string.density, Display.buildDensityMetrics(context, display)),
@@ -362,6 +364,7 @@ object Diagnostics {
             deepRow[C.DARK_MOD],
             deepRow[C.NIGHT_LT],
             deepRow[C.TOUCH],
+            deepRow[C.UI_MODE],
             deepRow[C.SMOOTH],
             deepRow[C.DISP_RES],
             deepRow[C.DENSITY],

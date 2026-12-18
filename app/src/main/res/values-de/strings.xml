@@ -61,6 +61,7 @@
     <string name="touchscreen">Touchscreen</string>
     <string name="finger">Touch</string>
     <string name="notouch">Nicht-Touch</string>
+    <string name="ui">Benutzeroberfläche</string>
     <string name="refresh_rate">Flüssiges Display</string>
     <string name="resolution">Auflösung</string>
     <string name="density">Pixeldichte</string>

@@ -79,7 +79,8 @@ object C {
     const val DARK_MOD: Int = ADAPTIVE + 1
     const val NIGHT_LT: Int = DARK_MOD + 1
     const val TOUCH: Int = NIGHT_LT + 1
-    const val SMOOTH: Int = TOUCH + 1
+    const val UI_MODE: Int = TOUCH + 1
+    const val SMOOTH: Int = UI_MODE + 1
     @Suppress("SpellCheckingInspection")
     const val DISP_RES: Int = SMOOTH + 1
     const val DENSITY: Int = DISP_RES + 1
@@ -347,22 +348,6 @@ object Preferences {
         }
     }
 
-    fun remove(
-        context: Context,
-        key: String,
-        commit: Boolean = false,
-        name: String = DEFAULT_PREFS_NAME
-    ): Boolean {
-        val editor = store(context, name).edit()
-        editor.remove(key)
-        if (commit == true) {
-            return editor.commit()
-        } else {
-            editor.apply()
-            return true
-        }
-    }
-
     fun getAll(
         context: Context,
         name: String = DEFAULT_PREFS_NAME
@@ -395,24 +380,6 @@ object RuleStore {
 
     fun resolve(context: Context, key: Int, defaultExpr: String): String =
         nameOf(context, key)?.let { cache[it] } ?: defaultExpr
-
-    fun save(context: Context, key: Int, expr: String): Boolean {
-        val name = nameOf(context, key)
-        if (name != null) {
-            cache[name] = expr
-            return Preferences.putString(context, name, expr, commit = true, name = PREFS_NAME)
-        } else
-            return false
-    }
-
-    fun resetToDefault(context: Context, key: Int): Boolean {
-        val name = nameOf(context, key)
-        if (name != null) {
-            cache.remove(name)
-            return Preferences.remove(context, name, commit = true, name = PREFS_NAME)
-        } else
-            return false
-    }
 }
 
 object Resolver {

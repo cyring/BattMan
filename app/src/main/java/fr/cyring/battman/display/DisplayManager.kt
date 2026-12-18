@@ -1,5 +1,6 @@
 package fr.cyring.battman.display
 
+import android.app.UiModeManager
 import android.content.Context
 import android.content.res.Configuration
 import android.hardware.display.DisplayManager
@@ -22,9 +23,22 @@ import fr.cyring.battman.Preferences
 import fr.cyring.battman.R
 import fr.cyring.battman.ui.IG
 import fr.cyring.battman.ui.appendInlineIcon
+import fr.cyring.battman.display.UiModeEnum.*
 import fr.cyring.battman.waitingStyle
 import kotlin.Int
 import kotlin.time.Duration.Companion.milliseconds
+
+enum class UiModeEnum {
+    UI_UNKNOWN,
+    UI_NORMAL,
+    UI_DESK,
+    UI_CAR,
+    UI_TELEVISION,
+    UI_APPLIANCE,
+    UI_WATCH,
+    UI_VR_HEADSET,
+    UI_FAILURE
+}
 
 data class DisplayInfo(
     val brightness: Int,
@@ -37,7 +51,8 @@ data class DisplayInfo(
     val density: DensityMetrics,
     val screenTimeoutMs: Long,
     val screenSaverEnabled: Boolean?,
-    val stayAwake: Int
+    val stayAwake: Int,
+    val ui: UiMode
 ) {
     data class ResolutionMetrics(
         val currentWidth: Int = 0,
@@ -89,6 +104,10 @@ data class DisplayInfo(
             }
         }
     }
+
+    data class UiMode(
+        val mode: UiModeEnum
+    )
 }
 
 object Display {
@@ -172,6 +191,22 @@ object Display {
         val resolution: DisplayInfo.ResolutionMetrics = computeResolutionMetrics(defaultDisplay)
         val displayMetrics: DisplayMetrics = ctx.resources.displayMetrics
 
+        val uiModeManager = ctx.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+        val uiModeType: UiModeEnum = try {
+            when (uiModeManager?.currentModeType) {
+                Configuration.UI_MODE_TYPE_NORMAL -> UI_NORMAL
+                Configuration.UI_MODE_TYPE_DESK -> UI_DESK
+                Configuration.UI_MODE_TYPE_CAR -> UI_CAR
+                Configuration.UI_MODE_TYPE_TELEVISION -> UI_TELEVISION
+                Configuration.UI_MODE_TYPE_APPLIANCE -> UI_APPLIANCE
+                Configuration.UI_MODE_TYPE_WATCH -> UI_WATCH
+                Configuration.UI_MODE_TYPE_VR_HEADSET -> UI_VR_HEADSET
+                else -> UI_UNKNOWN
+            }
+        } catch (_: Exception) {
+            UI_FAILURE
+        }
+
         return DisplayInfo(
             brightness = brightness,
             adaptive = adaptive,
@@ -198,7 +233,10 @@ object Display {
             ),
             screenTimeoutMs = screenTimeoutMs,
             screenSaverEnabled = screenSaverEnabled,
-            stayAwake = stayAwake
+            stayAwake = stayAwake,
+            ui = DisplayInfo.UiMode(
+                mode = uiModeType
+            )
         )
     }
 
@@ -341,4 +379,20 @@ object Display {
             appendInlineIcon(IG.INFO, ctx.getString(R.string._info_))
         }
     }
+
+    fun buildUiMode(ctx: Context, display: DisplayInfo) = AnnotatedString(
+        ctx.getString(
+            when (display.ui.mode) {
+                UI_UNKNOWN -> R.string.unknown
+                UI_NORMAL -> R.string.ui_normal
+                UI_DESK -> R.string.ui_desk
+                UI_CAR -> R.string.ui_car
+                UI_TELEVISION -> R.string.ui_television
+                UI_APPLIANCE -> R.string.ui_appliance
+                UI_WATCH -> R.string.ui_watch
+                UI_VR_HEADSET -> R.string.ui_vr_headset
+                UI_FAILURE -> R.string.unsupported
+            }
+        )
+    )
 }
