@@ -60,7 +60,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -90,7 +89,6 @@ import fr.cyring.battman.ui.buildSingleGlyphLabel
 import fr.cyring.battman.ui.buildCollapsibleLabel
 import fr.cyring.battman.ui.components.BasicDialog
 import fr.cyring.battman.ui.components.BatteryHeader
-import fr.cyring.battman.ui.components.InlineRuleEditor
 import fr.cyring.battman.ui.components.NavigationDrawer
 import fr.cyring.battman.ui.glyphVectorFor
 import fr.cyring.battman.ui.rememberInlineGlyphContent
@@ -630,19 +628,26 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                     }
                     // Case 3: Standard data row (label & value)
                     else -> {
-                        val isSelected = indexForSelectedRow == index
+                        val canExpand = row.expr.isNotEmpty() && (row.edit == false)
+                        val isSelected = canExpand && (indexForSelectedRow == index)
                         val collapsibleLabel = buildCollapsibleLabel(
                             label = row.label,
-                            hasExpr = row.expr.isNotEmpty(),
+                            hasExpr = canExpand,
                             isExpanded = isSelected
                         )
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .animateContentSize()
-                                .clickable {
-                                    indexForSelectedRow = if (isSelected) null else index
-                                }
+                                .then(
+                                    if (canExpand) {
+                                        Modifier.clickable {
+                                            indexForSelectedRow = if (isSelected) null else index
+                                        }
+                                    } else {
+                                        Modifier
+                                    }
+                                )
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -695,27 +700,6 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                                         overflow = TextOverflow.Clip,
                                         style = fontConfig.expressionStyle,
                                         color = MaterialTheme.colorScheme.tertiary
-                                    )
-                                } else {
-                                    val context = LocalContext.current
-
-                                    InlineRuleEditor(
-                                        modifier, row.expr, fontConfig.expressionStyle,
-                                        onSave = {
-                                            output -> row.expr = output
-                                            if (RuleStore.save(context, row.key, row.expr)) {
-                                                indexForSelectedRow = null
-                                            }
-                                        },
-                                        onErase = {
-                                            row.expr = row.rule
-                                            if (RuleStore.resetToDefault(context, row.key)) {
-                                                indexForSelectedRow = null
-                                            }
-                                        },
-                                        onCancel = {
-                                            indexForSelectedRow = null
-                                        }
                                     )
                                 }
                             }
