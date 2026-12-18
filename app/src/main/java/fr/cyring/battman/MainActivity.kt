@@ -80,6 +80,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.view.WindowInsetsControllerCompat
 import fr.cyring.battman.CentralColor.AlertBattery
+import fr.cyring.battman.CentralColor.Attributes
 import fr.cyring.battman.battery.BatteryEventReceiver
 import fr.cyring.battman.battery.BatteryMonitor
 import fr.cyring.battman.ui.BootSplash
@@ -114,11 +115,16 @@ fun String.waitingStyle(): AnnotatedString = buildAnnotatedString {
 
 data class CentralColor (
     val nominal: AlertBattery,
-    val issue: AlertBattery
+    val issue: AlertBattery,
+    val splash: Attributes
 ) {
     data class AlertBattery (
         val level: Color,
         val sign: Color
+    )
+    data class Attributes (
+        val foreground: Color,
+        val background: Color
     )
 }
 
@@ -132,6 +138,10 @@ fun centralColor(): CentralColor {
         issue = AlertBattery(
             MaterialTheme.colorScheme.error,
             MaterialTheme.colorScheme.onErrorContainer
+        ),
+        splash = Attributes(
+            MaterialTheme.colorScheme.onSurfaceVariant,
+            MaterialTheme.colorScheme.surface
         )
     )
 }
@@ -146,6 +156,7 @@ data class CentralFont (
     val menuStyle: TextStyle,
     val captionStyle: TextStyle,
     val dialogStyle: DialogStyle,
+    val splashStyle: TextStyle,
     var lineHeight: Dp = 16.dp
 ) {
     data class AppStyle(
@@ -257,6 +268,7 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
                 button = dialogButtonStyle,
                 description = dialogDescStyle
             ),
+            splashStyle = typography.headlineLarge,
             lineHeight = with(density) {
                 typography.labelSmall.lineHeight.toDp()
             }
@@ -353,16 +365,12 @@ class MainActivity : ComponentActivity() {
 
         controller.init(resources.configuration)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(arrayOf(permission.POST_NOTIFICATIONS), 101)
-            }
-        }
-
         @Composable
-        fun makeScaffold(drawerState: DrawerState,
-                         fontConfig: CentralFont)
-        {
+        fun makeScaffold(
+            drawerState: DrawerState,
+            centralColor: CentralColor,
+            fontConfig: CentralFont
+        ) {
             val report = controller.report
             val batteryPercent = BatteryMonitor.batteryPercent
             val sysInfo = Diagnostics.buildSystemInfo()
@@ -389,7 +397,6 @@ class MainActivity : ComponentActivity() {
                     Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.25f))
 
                     // Management rules
-                    val centralColor = centralColor()
                     val levelColor: Color
                     var signColor: Color
                     val signText: AnnotatedString
@@ -551,7 +558,6 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            val fontConfig: CentralFont = centralFont(controller.fontSizeMode)
             val themeMode = controller.themeMode
 
             val darkTheme = when (themeMode) {
@@ -562,13 +568,16 @@ class MainActivity : ComponentActivity() {
 
             val dialogStack = remember { mutableStateListOf<BasicDialog>() }
 
-            val bootSplash = BootSplash()
+            val bootSplash = BootSplash(stringResource(R.string.boot_splash))
 
             LaunchedEffect(darkTheme) {
                 applySystemBarsStyle(darkTheme)
             }
 
             BattManTheme(darkTheme = darkTheme) {
+                val centralColor = centralColor()
+                val fontConfig: CentralFont = centralFont(controller.fontSizeMode)
+
                 dialogStack.forEach { dialog ->
                     dialog.Render(
                         fontConfig = fontConfig,
@@ -579,7 +588,18 @@ class MainActivity : ComponentActivity() {
                 val drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
                 Box(modifier = Modifier.fillMaxSize()) {
-                    bootSplash.Run(fadeDurationMs = 2700) {
+                    bootSplash.Run(
+                        centralColor,
+                        fontConfig,
+                        fadeDurationMs = 2200,
+                        onFinished = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                if (checkSelfPermission(permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                                    requestPermissions(arrayOf(permission.POST_NOTIFICATIONS), 101)
+                                }
+                            }
+                        }
+                    ) {
                         NavigationDrawer(
                             mainActivity = this@MainActivity,
                             controller = controller,
@@ -587,7 +607,7 @@ class MainActivity : ComponentActivity() {
                             batteryMonitor = batteryMonitor,
                             onPushDialog = { dialog -> dialogStack.add(dialog) }
                         ) {
-                            makeScaffold(drawerState, fontConfig)
+                            makeScaffold(drawerState, centralColor, fontConfig)
                         }
                     }
                 }
