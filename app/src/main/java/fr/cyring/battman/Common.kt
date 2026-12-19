@@ -97,7 +97,15 @@ object C {
     const val CELLULAR: Int = WIFI + 1
     const val INTERNET: Int = CELLULAR + 1
     const val AIRPLANE: Int = INTERNET + 1
-    const val AI_AS: Int = AIRPLANE + 1
+    const val A11Y_SVC: Int = AIRPLANE + 1
+    const val A11Y_TOUCH: Int = A11Y_SVC + 1
+    const val A11Y_SPK: Int = A11Y_TOUCH + 1
+    const val A11Y_HAPTIC: Int = A11Y_SPK + 1
+    const val A11Y_AUD: Int = A11Y_HAPTIC + 1
+    const val A11Y_VIS: Int = A11Y_AUD + 1
+    const val A11Y_GEN: Int = A11Y_VIS + 1
+    const val A11Y_BRA: Int = A11Y_GEN + 1
+    const val AI_AS: Int = A11Y_BRA + 1
     const val AI_NPU: Int = AI_AS + 1
     const val AI_INPUT: Int = AI_NPU + 1
     const val AI_NLP: Int = AI_INPUT + 1

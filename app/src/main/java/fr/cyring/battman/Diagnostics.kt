@@ -27,6 +27,7 @@ import fr.cyring.battman.display.ScreenCasting
 import fr.cyring.battman.location.LocationMonitor
 import fr.cyring.battman.network.AdaptiveConnectivityMonitor
 import fr.cyring.battman.network.NetworkMonitor
+import fr.cyring.battman.ui.AccessibilityMonitor
 import fr.cyring.battman.ui.IG
 import java.time.Duration
 import kotlin.Int
@@ -74,7 +75,8 @@ object Diagnostics {
         adaptiveConnectivity: AdaptiveConnectivityMonitor,
         aiMonitor: AiMonitor,
         xiaoAiMonitor: XiaoAiMonitor,
-        bixbyMonitor: BixbyMonitor
+        bixbyMonitor: BixbyMonitor,
+        accessibility: AccessibilityMonitor
     ) {
         val batteryManager = context.getSystemService(
             Context.BATTERY_SERVICE
@@ -167,6 +169,14 @@ object Diagnostics {
         deepRow[C.CELLULAR].value = networkMonitor.buildCellularStatus(context)
         deepRow[C.INTERNET].value = networkMonitor.buildInternetStatus(context)
         deepRow[C.AIRPLANE].value = airplaneMonitor.buildAirplaneStatus(context)
+        deepRow[C.A11Y_SVC].value = accessibility.buildServiceEnabled(context)
+        deepRow[C.A11Y_TOUCH].value = accessibility.buildTouchExploration(context)
+        deepRow[C.A11Y_SPK].value = accessibility.buildFeedbackSpoken(context)
+        deepRow[C.A11Y_HAPTIC].value = accessibility.buildFeedbackHaptic(context)
+        deepRow[C.A11Y_AUD].value = accessibility.buildFeedbackAudible(context)
+        deepRow[C.A11Y_VIS].value = accessibility.buildFeedbackVisual(context)
+        deepRow[C.A11Y_GEN].value = accessibility.buildFeedbackGeneric(context)
+        deepRow[C.A11Y_BRA].value = accessibility.buildFeedbackBraille(context)
         deepRow[C.AI_AS].value = aiAS
         deepRow[C.AI_NPU].value = aiCore
         deepRow[C.AI_INPUT].value = aiPrompt
@@ -199,7 +209,8 @@ object Diagnostics {
         adaptiveConnectivity: AdaptiveConnectivityMonitor,
         aiMonitor: AiMonitor,
         xiaoAiMonitor: XiaoAiMonitor,
-        bixbyMonitor: BixbyMonitor
+        bixbyMonitor: BixbyMonitor,
+        accessibility: AccessibilityMonitor
     ): List<ReportRow> {
 
         if (intent == null) {
@@ -309,6 +320,14 @@ object Diagnostics {
             /* CELLULAR */  row(R.string.cellular, networkMonitor.buildCellularStatus(context)),
             /* INTERNET */  row(R.string.internet, networkMonitor.buildInternetStatus(context)),
             /* AIRPLANE */  row(R.string.airplane, airplaneMonitor.buildAirplaneStatus(context)),
+            /* A11Y_SVC */  row(R.string.accessibility, accessibility.buildServiceEnabled(context)),
+            /* A11Y_TOUCH*/ row(R.string.touchExploration, accessibility.buildTouchExploration(context)),
+            /* A11Y_SPK */  row(R.string.feedbackSpoken, accessibility.buildFeedbackSpoken(context)),
+            /* A11Y_HAPTIC*/row(R.string.feedbackHaptic, accessibility.buildFeedbackHaptic(context)),
+            /* A11Y_AUD */  row(R.string.feedbackAudible, accessibility.buildFeedbackAudible(context)),
+            /* A11Y_VIS */  row(R.string.feedbackVisual, accessibility.buildFeedbackVisual(context)),
+            /* A11Y_GEN */  row(R.string.feedbackGeneric, accessibility.buildFeedbackGeneric(context)),
+            /* A11Y_BRA */  row(R.string.feedbackBraille, accessibility.buildFeedbackBraille(context)),
             /* AI_AS    */  row(R.string.ai_as, aiAS),
             /* AI_NPU   */  row(R.string.ai_core, aiCore),
             /* AI_INPUT */  row(R.string.ai_prompt, aiPrompt),
@@ -387,6 +406,17 @@ object Diagnostics {
             deepRow[C.CELLULAR],
             deepRow[C.INTERNET],
             deepRow[C.AIRPLANE],
+
+            ReportRow(IG.ACCESSIBILITY, AnnotatedString(""), "", R.string._ai_),
+
+            deepRow[C.A11Y_SVC],
+            deepRow[C.A11Y_TOUCH],
+            deepRow[C.A11Y_SPK],
+            deepRow[C.A11Y_HAPTIC],
+            deepRow[C.A11Y_AUD],
+            deepRow[C.A11Y_VIS],
+            deepRow[C.A11Y_GEN],
+            deepRow[C.A11Y_BRA],
 
             ReportRow(IG.AI, AnnotatedString(""), "", R.string._ai_),
 

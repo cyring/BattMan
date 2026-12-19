@@ -28,6 +28,7 @@ import fr.cyring.battman.camera.FlashlightMonitor
 import fr.cyring.battman.location.LocationMonitor
 import fr.cyring.battman.network.AdaptiveConnectivityMonitor
 import fr.cyring.battman.network.NetworkMonitor
+import fr.cyring.battman.ui.AccessibilityMonitor
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -65,6 +66,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
     private val aiMonitor = AiMonitor(application)
     private val xiaoAiMonitor = XiaoAiMonitor(application)
     private val bixbyMonitor = BixbyMonitor(application)
+    private val accessibility = AccessibilityMonitor(application)
 
     private var tongue: Array<Locale> = arrayOf(Locale.ENGLISH, Locale.ENGLISH)
 
@@ -153,7 +155,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
             adaptiveConnectivity,
             aiMonitor,
             xiaoAiMonitor,
-            bixbyMonitor
+            bixbyMonitor,
+            accessibility
         )
     }
 
@@ -176,7 +179,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
                 adaptiveConnectivity,
                 aiMonitor,
                 xiaoAiMonitor,
-                bixbyMonitor
+                bixbyMonitor,
+                accessibility
             )
         }
     }
@@ -310,5 +314,13 @@ class Controller(application: Application) : AndroidViewModel(application) {
 
     fun stopAdaptiveConnectivityMonitoring() {
         adaptiveConnectivity.stopListening()
+    }
+
+    fun startAccessibilityListening() {
+        accessibility.startListening()
+    }
+
+    fun stopAccessibilityListening() {
+        accessibility.stopListening()
     }
 }

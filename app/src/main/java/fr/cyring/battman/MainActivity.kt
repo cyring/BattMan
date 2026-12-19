@@ -347,6 +347,7 @@ class MainActivity : ComponentActivity() {
         controller.stopAirplaneMonitoring()
         controller.stopNetworkMonitoring()
         controller.stopAdaptiveConnectivityMonitoring()
+        controller.stopAccessibilityListening()
     }
 
     override fun onResume() {
@@ -373,6 +374,7 @@ class MainActivity : ComponentActivity() {
         controller.startAirplaneMonitoring()
         controller.startNetworkMonitoring()
         controller.startAdaptiveConnectivityMonitoring()
+        controller.startAccessibilityListening()
     }
 
     private fun applySystemBarsStyle(darkTheme: Boolean) {

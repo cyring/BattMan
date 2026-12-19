@@ -170,6 +170,13 @@
     <string name="accessibility_medium">Medium</string>
     <string name="accessibility_large">Large</string>
     <string name="accessibility_desc">Scale text and items on the screen</string>
+    <string name="touchExploration" translatable="false">Touch Exploration</string>
+    <string name="feedbackSpoken" translatable="false">Feedback Spoken</string>
+    <string name="feedbackHaptic" translatable="false">Feedback Haptic</string>
+    <string name="feedbackAudible" translatable="false">Feedback Audible</string>
+    <string name="feedbackVisual" translatable="false">Feedback Visual</string>
+    <string name="feedbackGeneric" translatable="false">Feedback OEM</string>
+    <string name="feedbackBraille" translatable="false">Feedback Braille</string>
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
     <string name="in_days">In %1$d days</string>
