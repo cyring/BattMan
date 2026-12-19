@@ -13,14 +13,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.em
 import androidx.core.graphics.createBitmap
+import fr.cyring.battman.CentralColor
 import fr.cyring.battman.R
 import fr.cyring.battman.CentralFont
 import fr.cyring.battman.Controller
@@ -31,6 +32,7 @@ import fr.cyring.battman.ui.glyphVectorFor
 fun BatteryHeader(
     context: Context,
     controller: Controller,
+    centralColor: CentralColor,
     fontConfig: CentralFont,
     onOpenDrawer: () -> Unit
 ) {
@@ -44,7 +46,7 @@ fun BatteryHeader(
             Icon(
                 imageVector = glyphVectorFor(IG.MENU),
                 contentDescription = stringResource(R.string.cd_open_menu),
-                tint = MaterialTheme.colorScheme.primary
+                tint = centralColor.ui.action
             )
         }
         Column(
@@ -54,7 +56,8 @@ fun BatteryHeader(
             Text(
                 text = stringResource(R.string.app_name),
                 style = fontConfig.appStyle.title,
-                color = MaterialTheme.colorScheme.primary
+                color = centralColor.ui.primary,
+                letterSpacing = 0.15.em
             )
             Text(
                 text = stringResource(R.string.subtitle),
@@ -65,7 +68,7 @@ fun BatteryHeader(
                 ),
                 textAlign = TextAlign.Center,
                 style = fontConfig.appStyle.subTitle,
-                color = MaterialTheme.colorScheme.outline
+                color = centralColor.ui.secondary
             )
         }
         IconButton(
@@ -76,7 +79,7 @@ fun BatteryHeader(
             Icon(
                 imageVector = glyphVectorFor(IG.REFRESH),
                 contentDescription = stringResource(R.string.cd_refresh_report),
-                tint = MaterialTheme.colorScheme.primary
+                tint = centralColor.ui.action
             )
         }
     }

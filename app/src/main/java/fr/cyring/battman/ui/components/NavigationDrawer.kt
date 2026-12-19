@@ -24,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.Slider
@@ -45,14 +44,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import fr.cyring.battman.BuildConfig
 import fr.cyring.battman.C
+import fr.cyring.battman.CentralColor
 import fr.cyring.battman.CentralFont
 import fr.cyring.battman.Controller
 import fr.cyring.battman.MainActivity
 import fr.cyring.battman.Preferences
 import fr.cyring.battman.R
 import fr.cyring.battman.battery.BatteryMonitor
+import fr.cyring.battman.centralColor
 import fr.cyring.battman.centralFont
 import fr.cyring.battman.currentLocale
 import fr.cyring.battman.languageList
@@ -174,6 +176,7 @@ fun NavigationDrawer(
     val isDebuggable = BuildConfig.DEBUG
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val centralColor: CentralColor = centralColor()
     val fontConfig: CentralFont = centralFont(controller.fontSizeMode)
     val refreshTime = controller.refreshTime
     val autoRefresh = controller.autoRefresh
@@ -210,7 +213,7 @@ fun NavigationDrawer(
                                             Icon(
                                                 imageVector = glyphVectorFor(IG.MENU),
                                                 contentDescription = stringResource(R.string.cd_close_menu),
-                                                tint = MaterialTheme.colorScheme.primary
+                                                tint = centralColor.ui.action
                                             )
                                         }
                                         Column(
@@ -219,8 +222,9 @@ fun NavigationDrawer(
                                         ) {
                                             Text(
                                                 text = stringResource(R.string.app_name),
-                                                style = MaterialTheme.typography.headlineSmall,
-                                                color = MaterialTheme.colorScheme.primary
+                                                style = fontConfig.drawerStyle.header,
+                                                color = centralColor.ui.primary,
+                                                letterSpacing = 0.15.em
                                             )
                                         }
                                     }
@@ -276,7 +280,7 @@ fun NavigationDrawer(
                                                 Icon(
                                                     imageVector = icons[caseIdx],
                                                     contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    tint = centralColor.ui.primary,
                                                     modifier = Modifier.padding(end = 16.dp)
                                                 )
                                                 Column {
@@ -290,7 +294,7 @@ fun NavigationDrawer(
                                                     Text(
                                                         text = helpTexts[caseIdx],
                                                         style = fontConfig.captionStyle,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        color = centralColor.ui.label,
                                                         maxLines = 1,
                                                         softWrap = false,
                                                         overflow = TextOverflow.Ellipsis
@@ -350,7 +354,7 @@ fun NavigationDrawer(
                                             Icon(
                                                 imageVector = glyphVectorFor(IG.THRESHOLD),
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
+                                                tint = centralColor.ui.action,
                                                 modifier = Modifier.padding(end = 16.dp)
                                             )
                                             Text(
@@ -412,7 +416,7 @@ fun NavigationDrawer(
                                             Icon(
                                                 imageVector = glyphVectorFor(IG.NOTIFICATIONS),
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
+                                                tint = centralColor.ui.action,
                                                 modifier = Modifier.padding(end = 16.dp)
                                             )
                                             Text(
@@ -469,7 +473,7 @@ fun NavigationDrawer(
                                         Icon(
                                             imageVector = glyphVectorFor(IG.STATUS_BAR),
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = centralColor.ui.action,
                                             modifier = Modifier.padding(end = 16.dp)
                                         )
                                         Text(
@@ -551,7 +555,7 @@ fun NavigationDrawer(
                                         Icon(
                                             imageVector = glyphVectorFor(IG.LANGUAGE),
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = centralColor.ui.action,
                                             modifier = Modifier.padding(end = 16.dp)
                                         )
                                         Text(
@@ -597,7 +601,7 @@ fun NavigationDrawer(
                                         Icon(
                                             imageVector = glyphVectorFor(IG.THEME),
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = centralColor.ui.action,
                                             modifier = Modifier.padding(end = 16.dp)
                                         )
                                         Text(
@@ -645,7 +649,7 @@ fun NavigationDrawer(
                                         Icon(
                                             imageVector = glyphVectorFor(IG.ACCESSIBILITY),
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = centralColor.ui.action,
                                             modifier = Modifier.padding(end = 16.dp)
                                         )
                                         Text(
@@ -674,8 +678,8 @@ fun NavigationDrawer(
                                     ) {
                                         Text(
                                             text = stringResource(R.string.copyright, BuildConfig.VERSION_NAME, 2026),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            style = fontConfig.drawerStyle.footer,
+                                            color = centralColor.ui.label
                                         )
                                         Spacer(modifier = Modifier.weight(1f))
                                         Row(
@@ -704,7 +708,7 @@ fun NavigationDrawer(
                                                 Icon(
                                                     imageVector = glyphVectorFor(IG.RESET),
                                                     contentDescription = stringResource(R.string.cd_reset_settings),
-                                                    tint = MaterialTheme.colorScheme.primary
+                                                    tint = centralColor.ui.action
                                                 )
                                             }
                                             IconButton(
@@ -722,7 +726,7 @@ fun NavigationDrawer(
                                                 Icon(
                                                     imageVector = glyphVectorFor(IG.QUIT),
                                                     contentDescription = stringResource(R.string.cd_quit_app),
-                                                    tint = MaterialTheme.colorScheme.primary
+                                                    tint = centralColor.ui.action
                                                 )
                                             }
                                             // BEGIN(Firebase:Crashlytics)
@@ -762,7 +766,7 @@ fun NavigationDrawer(
                                                     Icon(
                                                         imageVector = glyphVectorFor(IG.BUG),
                                                         contentDescription = "Crash",
-                                                        tint = MaterialTheme.colorScheme.primaryFixedDim
+                                                        tint = centralColor.ui.misc
                                                     )
                                                 }
                                             }

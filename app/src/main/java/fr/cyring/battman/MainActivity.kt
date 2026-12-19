@@ -81,6 +81,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.view.WindowInsetsControllerCompat
 import fr.cyring.battman.CentralColor.AlertBattery
 import fr.cyring.battman.CentralColor.Attributes
+import fr.cyring.battman.CentralColor.UI
 import fr.cyring.battman.battery.BatteryEventReceiver
 import fr.cyring.battman.battery.BatteryMonitor
 import fr.cyring.battman.ui.BootSplash
@@ -114,10 +115,29 @@ fun String.waitingStyle(): AnnotatedString = buildAnnotatedString {
 }
 
 data class CentralColor (
+    val ui: UI,
+    val dialog: Dialog,
     val nominal: AlertBattery,
     val issue: AlertBattery,
+    val plus: Color,
     val splash: Attributes
 ) {
+    data class UI (
+        val primary: Color,
+        val secondary: Color,
+        val barChart: Color,
+        val barMark: Color,
+        val action: Color,
+        val label: Color,
+        val misc: Color,
+        val rule: Color,
+        val sep: Color
+    )
+    data class Dialog (
+        val surface: Color,
+        val action: Color,
+        val caption: Color
+    )
     data class AlertBattery (
         val level: Color,
         val sign: Color
@@ -131,17 +151,34 @@ data class CentralColor (
 @Composable
 fun centralColor(): CentralColor {
     return CentralColor(
+        ui = UI(
+            primary = MaterialTheme.colorScheme.primary,
+            secondary = MaterialTheme.colorScheme.outline,
+            barChart = MaterialTheme.colorScheme.surfaceVariant,
+            barMark = MaterialTheme.colorScheme.onSurface,
+            action = MaterialTheme.colorScheme.primary,
+            label = MaterialTheme.colorScheme.onSurfaceVariant,
+            misc = MaterialTheme.colorScheme.primaryFixedDim,
+            rule = MaterialTheme.colorScheme.tertiary,
+            sep = MaterialTheme.colorScheme.outlineVariant
+        ),
+        dialog = CentralColor.Dialog(
+            surface = MaterialTheme.colorScheme.surfaceContainerHigh,
+            action = MaterialTheme.colorScheme.primary,
+            caption = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
         nominal = AlertBattery(
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.tertiary
+            level = MaterialTheme.colorScheme.primary,
+            sign = MaterialTheme.colorScheme.tertiary
         ),
         issue = AlertBattery(
-            MaterialTheme.colorScheme.error,
-            MaterialTheme.colorScheme.onErrorContainer
+            level = MaterialTheme.colorScheme.error,
+            sign = MaterialTheme.colorScheme.onErrorContainer
         ),
+        plus = MaterialTheme.colorScheme.secondary,
         splash = Attributes(
-            MaterialTheme.colorScheme.onSurfaceVariant,
-            MaterialTheme.colorScheme.surface
+            foreground = MaterialTheme.colorScheme.onSurfaceVariant,
+            background = MaterialTheme.colorScheme.surface
         )
     )
 }
@@ -149,11 +186,13 @@ fun centralColor(): CentralColor {
 @Suppress("ArrayInDataClass")
 data class CentralFont (
     val appStyle: AppStyle,
+    val levelStyle: TextStyle,
     val reportStyle: TextStyle,
     val minReportFontSize: Array<TextUnit>,
     val expressionStyle: TextStyle,
     val sysInfoStyle: TextStyle,
     val menuStyle: TextStyle,
+    val drawerStyle: DrawerStyle,
     val captionStyle: TextStyle,
     val dialogStyle: DialogStyle,
     val splashStyle: TextStyle,
@@ -162,6 +201,10 @@ data class CentralFont (
     data class AppStyle(
         val title: TextStyle,
         val subTitle: TextStyle
+    )
+    data class DrawerStyle(
+        val header: TextStyle,
+        val footer: TextStyle
     )
     data class DialogStyle(
         val title: TextStyle,
@@ -255,6 +298,7 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
                 title = typography.headlineMedium,
                 subTitle = typography.headlineSmall
             ),
+            levelStyle = typography.displayLarge,
             reportStyle = reportStyle,
             minReportFontSize = minReportFontSize,
             expressionStyle = reportStyle.copy(fontSize = reportStyle.fontSize * 0.75f),
@@ -262,6 +306,10 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
                 fontFamily = FontFamily.Monospace
             ),
             menuStyle = menuStyle,
+            drawerStyle = CentralFont.DrawerStyle(
+                header = typography.headlineSmall,
+                footer = typography.bodyMedium
+            ),
             captionStyle = captionStyle,
             dialogStyle = CentralFont.DialogStyle(
                 title = dialogTitleStyle,
@@ -388,6 +436,7 @@ class MainActivity : ComponentActivity() {
                     BatteryHeader(
                         this@MainActivity,
                         controller = controller,
+                        centralColor = centralColor,
                         fontConfig = fontConfig,
                         onOpenDrawer = {
                             coroutineScope.launch { drawerState.open() }
@@ -419,8 +468,10 @@ class MainActivity : ComponentActivity() {
                         }
                         signDesc = formattedDuration
                         signState = stringResource(R.string.state_discharging)
-                    } else if (BatteryMonitor.timeRemainingMs > 0L) {
-                        signColor = MaterialTheme.colorScheme.secondary
+                    }
+                    else if (BatteryMonitor.timeRemainingMs > 0L)
+                    {
+                        signColor = centralColor.plus
                         val formattedDuration = BatteryMonitor.timeRemainingMs.milliseconds.toComponents { d, h, m, _, _ -> if (d > 0) stringResource(R.string.duration_d_h_str_format, d, h) else if (h > 0) stringResource(R.string.duration_h_m_str_format, h, m) else stringResource(R.string.duration_m_str_format, m) }
                         signText = buildAnnotatedString {
                             appendInlineIcon(IG.ARROW_UP, alternateText = "^")
@@ -459,7 +510,7 @@ class MainActivity : ComponentActivity() {
                                     append("%")
                                 }
                             },
-                            style = MaterialTheme.typography.displayLarge,
+                            style = fontConfig.levelStyle,
                             textAlign = TextAlign.Right,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -473,7 +524,7 @@ class MainActivity : ComponentActivity() {
                             .fillMaxWidth()
                             .height(fontConfig.lineHeight)
                             .background(
-                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                color = centralColor.ui.barChart,
                                 shape = RoundedCornerShape(8.dp)
                             )
                     ) {
@@ -498,7 +549,7 @@ class MainActivity : ComponentActivity() {
                                     .align(Alignment.CenterStart)
                                     .offset(x = markerOffset)
                                     .background(
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                        color = centralColor.ui.barMark,
                                         shape = CircleShape
                                     )
                             )
@@ -521,7 +572,7 @@ class MainActivity : ComponentActivity() {
                             .weight(1f)
                             .fillMaxWidth()
                     ) {
-                        DiagnosticsReport(fontConfig, rows = report, modifier = Modifier.fillMaxWidth())
+                        DiagnosticsReport(centralColor, fontConfig, rows = report, modifier = Modifier.fillMaxWidth())
                     }
                     Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.5f))
 
@@ -532,7 +583,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         HorizontalDivider(
                             modifier = Modifier.fillMaxWidth(0.25f),
-                            color = MaterialTheme.colorScheme.outlineVariant
+                            color = centralColor.ui.sep
                         )
                     }
                     Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.5f))
@@ -542,7 +593,7 @@ class MainActivity : ComponentActivity() {
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = centralColor.ui.secondary,
                         style = fontConfig.sysInfoStyle,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
@@ -580,6 +631,7 @@ class MainActivity : ComponentActivity() {
 
                 dialogStack.forEach { dialog ->
                     dialog.Render(
+                        centralColor = centralColor,
                         fontConfig = fontConfig,
                         onDismiss = { dialogStack.remove(dialog) }
                     )
@@ -617,7 +669,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, modifier: Modifier = Modifier) {
+private fun DiagnosticsReport(
+    centralColor: CentralColor,
+    fontConfig: CentralFont,
+    rows: List<ReportRow>,
+    modifier: Modifier = Modifier
+) {
     var indexForSelectedRow by remember { mutableStateOf<Int?>(null) }
 
     SelectionContainer(modifier = modifier) {
@@ -719,7 +776,7 @@ private fun DiagnosticsReport(fontConfig: CentralFont, rows: List<ReportRow>, mo
                                         softWrap = false,
                                         overflow = TextOverflow.Clip,
                                         style = fontConfig.expressionStyle,
-                                        color = MaterialTheme.colorScheme.tertiary
+                                        color = centralColor.ui.rule
                                     )
                                 }
                             }

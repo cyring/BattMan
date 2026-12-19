@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import fr.cyring.battman.CentralColor
 import fr.cyring.battman.CentralFont
 import fr.cyring.battman.Controller
 import fr.cyring.battman.R
@@ -76,6 +76,7 @@ open class BasicDialog(
     }
     @Composable
     open fun Render(
+        centralColor: CentralColor,
         fontConfig: CentralFont,
         onDismiss: () -> Unit
     ) {
@@ -97,7 +98,11 @@ open class SelectionDialogContent<T>(
     override val icon: ImageVector? = null
 ) : BasicDialog(titleRes, icon) {
     @Composable
-    override fun Render(fontConfig: CentralFont, onDismiss: () -> Unit) {
+    override fun Render(
+        centralColor: CentralColor,
+        fontConfig: CentralFont,
+        onDismiss: () -> Unit
+    ) {
         val windowSize = LocalWindowInfo.current.containerSize
         val isLandscape = windowSize.width > windowSize.height
         val widthFraction = if (isLandscape) 0.55f else 0.85f
@@ -114,7 +119,7 @@ open class SelectionDialogContent<T>(
         ) {
             Surface(
                 shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = centralColor.dialog.surface,
                 tonalElevation = 6.dp,
                 modifier = Modifier.fillMaxWidth(widthFraction)
             ) {
@@ -160,7 +165,7 @@ open class SelectionDialogContent<T>(
                             Icon(
                                 imageVector = it,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = centralColor.dialog.action,
                                 modifier = Modifier.padding(end = 12.dp)
                             )
                         }
@@ -210,7 +215,7 @@ open class SelectionDialogContent<T>(
                         Text(
                             text = stringResource(descriptionRes),
                             style = fontConfig.dialogStyle.description,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = centralColor.dialog.caption
                         )
                     }
 
@@ -306,7 +311,11 @@ open class QuitDialog(
         }
     }
     @Composable
-    override fun Render(fontConfig: CentralFont, onDismiss: () -> Unit) {
+    override fun Render(
+        centralColor: CentralColor,
+        fontConfig: CentralFont,
+        onDismiss: () -> Unit
+    ) {
         AlertDialog(
             onDismissRequest = onDismiss,
             icon = icon?.let {
@@ -314,7 +323,7 @@ open class QuitDialog(
                     Icon(
                         imageVector = it,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = centralColor.dialog.action
                     )
                 }
             },
@@ -328,7 +337,7 @@ open class QuitDialog(
                 Text(
                     text = stringResource(messageRes),
                     style = fontConfig.dialogStyle.description,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = centralColor.dialog.caption
                 )
             },
             dismissButton = {
