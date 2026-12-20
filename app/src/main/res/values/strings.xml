@@ -199,4 +199,8 @@
     <string name="bixby_nlp" translatable="false">Bixby Voice</string>
     <string name="bixby_vlm" translatable="false">Bixby Vision</string>
     <string name="bixby_speech" translatable="false">Bixby Speech</string>
+    <string name="ringer">Ringer</string>
+    <string name="ringer_normal">Normal</string>
+    <string name="ringer_vibrate">Vibrate</string>
+    <string name="ringer_silent">Silent</string>
 </resources>

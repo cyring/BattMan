@@ -91,7 +91,8 @@ object C {
     const val SCR_CAST: Int = AWAKE + 1
     const val TORCH: Int = SCR_CAST + 1
     const val AUDIO: Int = TORCH + 1
-    const val LOCATION: Int = AUDIO + 1
+    const val RINGER: Int = AUDIO + 1
+    const val LOCATION: Int = RINGER + 1
     const val BT_MOD: Int = LOCATION + 1
     const val WIFI: Int = BT_MOD + 1
     const val CELLULAR: Int = WIFI + 1

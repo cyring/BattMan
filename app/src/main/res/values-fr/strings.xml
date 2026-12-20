@@ -137,4 +137,8 @@
     <string name="bye">Salut</string>
     <string name="ai_downloadable">Téléchargeable</string>
     <string name="ai_downloading">Téléchargement</string>
+    <string name="ringer">Sonnerie</string>
+    <string name="ringer_normal">Normal</string>
+    <string name="ringer_vibrate">Vibreur</string>
+    <string name="ringer_silent">Silencieux</string>
 </resources>

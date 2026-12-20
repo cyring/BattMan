@@ -137,4 +137,8 @@
     <string name="bye">Adiós</string>
     <string name="ai_downloadable">Herunterladbar</string>
     <string name="ai_downloading">Lädt herunter</string>
+    <string name="ringer">Timbre</string>
+    <string name="ringer_normal">Normal</string>
+    <string name="ringer_vibrate">Vibración</string>
+    <string name="ringer_silent">Silencio</string>
 </resources>

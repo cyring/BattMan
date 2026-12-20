@@ -135,4 +135,8 @@
     <string name="bye">Tschüss</string>
     <string name="ai_downloadable">Descargable</string>
     <string name="ai_downloading">Descargando</string>
+    <string name="ringer">Klingelton</string>
+    <string name="ringer_normal">Normal</string>
+    <string name="ringer_vibrate">Vibration</string>
+    <string name="ringer_silent">Stumm</string>
 </resources>

@@ -163,6 +163,7 @@ object Diagnostics {
         deepRow[C.SCR_CAST].value = ScreenCasting.buildScreenCasting(context)
         deepRow[C.TORCH].value = flashLight.buildTorchStatus(context)
         deepRow[C.AUDIO].value = audioMonitor.buildAudioStatus(context)
+        deepRow[C.RINGER].value = audioMonitor.buildRingerStatus(context)
         deepRow[C.LOCATION].value = locationMonitor.buildLocationStatus(context)
         deepRow[C.BT_MOD].value = bluetoothMonitor.buildBluetoothStatus(context)
         deepRow[C.WIFI].value = networkMonitor.buildWiFiStatus(context)
@@ -314,6 +315,7 @@ object Diagnostics {
             /* SCR_CAST */  row(R.string.screen_cast, ScreenCasting.buildScreenCasting(context)),
             /* TORCH    */  row(R.string.torch, flashLight.buildTorchStatus(context)),
             /* AUDIO    */  row(R.string.microphone, audioMonitor.buildAudioStatus(context)),
+            /* RINGER   */  row(R.string.ringer, audioMonitor.buildRingerStatus(context)),
             /* LOCATION */  row(R.string.location, locationMonitor.buildLocationStatus(context)),
             /* BT_MOD   */  row(R.string.bluetooth, bluetoothMonitor.buildBluetoothStatus(context)),
             /* WIFI     */  row(R.string.wifi, networkMonitor.buildWiFiStatus(context)),
@@ -400,6 +402,7 @@ object Diagnostics {
 
             deepRow[C.TORCH],
             deepRow[C.AUDIO],
+            deepRow[C.RINGER],
             deepRow[C.LOCATION],
             deepRow[C.BT_MOD],
             deepRow[C.WIFI],
