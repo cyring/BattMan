@@ -349,6 +349,7 @@ class MainActivity : ComponentActivity() {
         controller.stopNfcMonitoring()
         controller.stopAdaptiveConnectivityMonitoring()
         controller.stopAccessibilityListening()
+        controller.stopDoNotDisturbListening()
     }
 
     override fun onResume() {
@@ -377,6 +378,7 @@ class MainActivity : ComponentActivity() {
         controller.startNfcMonitoring()
         controller.startAdaptiveConnectivityMonitoring()
         controller.startAccessibilityListening()
+        controller.startDoNotDisturbListening()
     }
 
     private fun applySystemBarsStyle(darkTheme: Boolean) {

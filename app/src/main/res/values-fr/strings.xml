@@ -70,6 +70,10 @@
     <string name="screen_saver">Veille écran</string>
     <string name="screen_off">Chronomètre</string>
     <string name="stay_awake">Rester activé</string>
+    <string name="dnd">Ne pas déranger</string>
+    <string name="dnd_silence">Silence</string>
+    <string name="dnd_alarms">Alarmes</string>
+    <string name="dnd_priority">Prioritaire</string>
     <string name="torch">Torche</string>
     <string name="microphone">Microphone</string>
     <string name="location">Localisation</string>

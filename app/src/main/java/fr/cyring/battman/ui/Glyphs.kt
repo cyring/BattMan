@@ -46,6 +46,10 @@ object IG {
     const val DISPLAY = "_DISPLAY_"
     const val NETWORK = "_NETWORK_"
     const val CAST = "_CAST_"
+    const val DND_OFF = "_DND_OFF_"
+    const val DND_SILENCE = "_DND_SILENCE_"
+    const val DND_PRIORITY = "_DND_PRIORITY_"
+    const val DND_ALARMS = "_DND_ALARMS_"
     const val ALARM_CLOCK = "_ALARM_CLOCK_"
     const val ARROW_DOWN = "_ARROW_DOWN_"
     const val ARROW_UP = "_ARROW_UP_"
@@ -94,6 +98,10 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.DISPLAY -> Icons.Default.BrightnessHigh
     IG.NETWORK -> Icons.Default.Cable
     IG.CAST -> Icons.Default.Cast
+    IG.DND_OFF -> Icons.Default.DoNotDisturbOff
+    IG.DND_SILENCE -> Icons.Default.DoNotDisturbOnTotalSilence
+    IG.DND_PRIORITY -> Icons.Default.DoNotDisturbAlt
+    IG.DND_ALARMS -> Icons.Default.DoNotDisturbOn
     IG.ALARM_CLOCK -> Icons.Default.Alarm
     IG.ARROW_DOWN -> Icons.Default.ArrowDownward
     IG.ARROW_UP -> Icons.Default.ArrowUpward
@@ -126,6 +134,10 @@ val defaultInlineGlyphIds = listOf(
     IG.ARROW_UP,
     IG.NETWORK,
     IG.CAST,
+    IG.DND_OFF,
+    IG.DND_SILENCE,
+    IG.DND_PRIORITY,
+    IG.DND_ALARMS,
     IG.CALC,
     IG.INFO,
     IG.WAIT,

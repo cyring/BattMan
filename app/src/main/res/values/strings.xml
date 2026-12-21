@@ -7,6 +7,7 @@
     <string name="_display_" translatable="false">\uD83D\uDD06</string>
     <string name="_network_" translatable="false">🖧</string>
     <string name="_cast_" translatable="false">📺</string>
+    <string name="_dnd_" translatable="false">🏖</string>
     <string name="_alarm_clock_" translatable="false">\u23F0</string>
     <string name="_arrow_down_" translatable="false">\u2B07</string>
     <string name="_arrow_up_" translatable="false">\u2B06</string>
@@ -108,6 +109,10 @@
     <string name="screen_off">Stopwatch</string>
     <string name="stay_awake">Stay awake</string>
     <string name="screen_cast" translatable="false">Screen Cast</string>
+    <string name="dnd">Do Not Disturb</string>
+    <string name="dnd_silence">Silence</string>
+    <string name="dnd_alarms">Alarms</string>
+    <string name="dnd_priority">Priority</string>
     <string name="torch">Torch</string>
     <string name="microphone">Microphone</string>
     <string name="location">Location</string>

@@ -30,6 +30,7 @@ import fr.cyring.battman.network.AdaptiveConnectivityMonitor
 import fr.cyring.battman.network.NetworkMonitor
 import fr.cyring.battman.network.NfcMonitor
 import fr.cyring.battman.ui.AccessibilityMonitor
+import fr.cyring.battman.ui.DoNotDisturbMonitor
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -69,6 +70,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
     private val xiaoAiMonitor = XiaoAiMonitor(application)
     private val bixbyMonitor = BixbyMonitor(application)
     private val accessibility = AccessibilityMonitor(application)
+    private val doNotDisturb = DoNotDisturbMonitor(application)
 
     private var tongue: Array<Locale> = arrayOf(Locale.ENGLISH, Locale.ENGLISH)
 
@@ -159,7 +161,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
             aiMonitor,
             xiaoAiMonitor,
             bixbyMonitor,
-            accessibility
+            accessibility,
+            doNotDisturb
         )
     }
 
@@ -184,7 +187,8 @@ class Controller(application: Application) : AndroidViewModel(application) {
                 aiMonitor,
                 xiaoAiMonitor,
                 bixbyMonitor,
-                accessibility
+                accessibility,
+                doNotDisturb
             )
         }
     }
@@ -334,5 +338,13 @@ class Controller(application: Application) : AndroidViewModel(application) {
 
     fun stopAccessibilityListening() {
         accessibility.stopListening()
+    }
+
+    fun startDoNotDisturbListening() {
+        doNotDisturb.startListening()
+    }
+
+    fun stopDoNotDisturbListening() {
+        doNotDisturb.stopListening()
     }
 }

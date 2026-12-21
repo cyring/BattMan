@@ -29,6 +29,7 @@ import fr.cyring.battman.network.AdaptiveConnectivityMonitor
 import fr.cyring.battman.network.NetworkMonitor
 import fr.cyring.battman.network.NfcMonitor
 import fr.cyring.battman.ui.AccessibilityMonitor
+import fr.cyring.battman.ui.DoNotDisturbMonitor
 import fr.cyring.battman.ui.IG
 import java.time.Duration
 import kotlin.Int
@@ -78,7 +79,8 @@ object Diagnostics {
         aiMonitor: AiMonitor,
         xiaoAiMonitor: XiaoAiMonitor,
         bixbyMonitor: BixbyMonitor,
-        accessibility: AccessibilityMonitor
+        accessibility: AccessibilityMonitor,
+        doNotDisturb: DoNotDisturbMonitor
     ) {
         val batteryManager = context.getSystemService(
             Context.BATTERY_SERVICE
@@ -163,6 +165,7 @@ object Diagnostics {
         deepRow[C.SCR_OFF].value = Display.buildLastScreenOffDuration(context, timeTracker.lastScreenOffDurationMs)
         deepRow[C.AWAKE].value = Display.buildStayAwake(context, display)
         deepRow[C.SCR_CAST].value = ScreenCasting.buildScreenCasting(context)
+        deepRow[C.DND].value = doNotDisturb.buildDndStatus(context)
         deepRow[C.TORCH].value = flashLight.buildTorchStatus(context)
         deepRow[C.AUDIO].value = audioMonitor.buildAudioStatus(context)
         deepRow[C.RINGER].value = audioMonitor.buildRingerStatus(context)
@@ -215,7 +218,8 @@ object Diagnostics {
         aiMonitor: AiMonitor,
         xiaoAiMonitor: XiaoAiMonitor,
         bixbyMonitor: BixbyMonitor,
-        accessibility: AccessibilityMonitor
+        accessibility: AccessibilityMonitor,
+        doNotDisturb: DoNotDisturbMonitor
     ): List<ReportRow> {
 
         if (intent == null) {
@@ -317,6 +321,7 @@ object Diagnostics {
             /* SCR_OFF  */  row(R.string.screen_off, Display.buildLastScreenOffDuration(context, timeTracker.lastScreenOffDurationMs)),
             /* AWAKE    */  row(R.string.stay_awake, Display.buildStayAwake(context, display)),
             /* SCR_CAST */  row(R.string.screen_cast, ScreenCasting.buildScreenCasting(context)),
+            /* DND      */  row(R.string.dnd, doNotDisturb.buildDndStatus(context)),
             /* TORCH    */  row(R.string.torch, flashLight.buildTorchStatus(context)),
             /* AUDIO    */  row(R.string.microphone, audioMonitor.buildAudioStatus(context)),
             /* RINGER   */  row(R.string.ringer, audioMonitor.buildRingerStatus(context)),
@@ -402,6 +407,7 @@ object Diagnostics {
             deepRow[C.SCR_OFF],
             deepRow[C.AWAKE],
             deepRow[C.SCR_CAST],
+            deepRow[C.DND],
 
             ReportRow(IG.GEAR, AnnotatedString(""), "", R.string._gear_),
 

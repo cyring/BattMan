@@ -70,6 +70,10 @@
     <string name="screen_saver">Pantalla retraso</string>
     <string name="screen_off">Cronógrafo</string>
     <string name="stay_awake">Permanecer activo</string>
+    <string name="dnd">No molestar</string>
+    <string name="dnd_silence">Silencio</string>
+    <string name="dnd_alarms">Alarmas</string>
+    <string name="dnd_priority">Prioridad</string>
     <string name="torch">Linterna</string>
     <string name="microphone">Micrófono</string>
     <string name="location">Ubicación</string>
