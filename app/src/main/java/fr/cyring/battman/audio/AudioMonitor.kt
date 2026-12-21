@@ -104,9 +104,21 @@ class AudioMonitor(context: Context) {
     fun buildRingerStatus(context: Context): AnnotatedString {
         val ringer = buildAnnotatedString {
             when (ringerMode) {
-                RINGER_MODE_NORMAL -> append(context.getString(R.string.ringer_normal))
-                RINGER_MODE_VIBRATE -> append(context.getString(R.string.ringer_vibrate))
-                RINGER_MODE_SILENT -> append(context.getString(R.string.ringer_silent))
+                RINGER_MODE_NORMAL -> {
+                    appendInlineIcon(IG.RNG_NORMAL, context.getString(R.string._rng_normal_))
+                    append(' ')
+                    append(context.getString(R.string.ringer_normal))
+                }
+                RINGER_MODE_VIBRATE -> {
+                    appendInlineIcon(IG.RNG_VIBRATE, context.getString(R.string._rng_vibrate_))
+                    append(' ')
+                    append(context.getString(R.string.ringer_vibrate))
+                }
+                RINGER_MODE_SILENT -> {
+                    appendInlineIcon(IG.RNG_SILENT, context.getString(R.string._rng_silent_))
+                    append(' ')
+                    append(context.getString(R.string.ringer_silent))
+                }
                 else -> append(context.getString(R.string.unknown))
             }
         }

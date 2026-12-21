@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Notifications
@@ -66,6 +68,9 @@ object IG {
     const val AI = "_AI_"
     const val XIAO = "_XIAO_"
     const val BIXBY = "_BIXBY_"
+    const val RNG_NORMAL = "_RNG_NORMAL_"
+    const val RNG_VIBRATE = "_RNG_VIBRATE_"
+    const val RNG_SILENT = "_RNG_SILENT_"
 }
 
 fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
@@ -107,6 +112,9 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.AI -> Icons.Default.AutoAwesome
     IG.XIAO -> Icons.Default.Star
     IG.BIXBY -> Icons.Default.Assistant
+    IG.RNG_NORMAL -> Icons.AutoMirrored.Filled.VolumeUp
+    IG.RNG_VIBRATE -> Icons.Default.Vibration
+    IG.RNG_SILENT -> Icons.AutoMirrored.Filled.VolumeOff
     else -> Icons.Default.Info
 }
 
@@ -127,7 +135,10 @@ val defaultInlineGlyphIds = listOf(
     IG.AIRPLANE,
     IG.WIFI,
     IG.CELLULAR,
-    IG.INTERNET
+    IG.INTERNET,
+    IG.RNG_NORMAL,
+    IG.RNG_VIBRATE,
+    IG.RNG_SILENT
 )
 
 data class InlineLabel(
