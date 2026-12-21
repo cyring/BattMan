@@ -22,6 +22,7 @@
     <string name="_gps_" translatable="false">🛰️</string>
     <string name="_bt_" translatable="false">\uD83D\uDCF6</string>
     <string name="_airplane_" translatable="false">\u2708\uFE0F</string>
+    <string name="_nfc_" translatable="false">🎫</string>
     <string name="_wifi_" translatable="false">🛜</string>
     <string name="_cellular_" translatable="false">\uD83D\uDCF1</string>
     <string name="_internet_" translatable="false">🕸</string>
@@ -113,6 +114,7 @@
     <string name="bluetooth" translatable="false">Bluetooth</string>
     <string name="airplane">Airplane</string>
     <string name="internet" translatable="false">Internet</string>
+    <string name="nfc" translatable="false">NFC</string>
     <string name="wifi" translatable="false">Wi-Fi</string>
     <string name="cellular">Cellular</string>
     <string name="off">Off</string>

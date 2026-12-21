@@ -346,6 +346,7 @@ class MainActivity : ComponentActivity() {
         controller.stopBtMonitoring()
         controller.stopAirplaneMonitoring()
         controller.stopNetworkMonitoring()
+        controller.stopNfcMonitoring()
         controller.stopAdaptiveConnectivityMonitoring()
         controller.stopAccessibilityListening()
     }
@@ -373,6 +374,7 @@ class MainActivity : ComponentActivity() {
         controller.startBtMonitoring()
         controller.startAirplaneMonitoring()
         controller.startNetworkMonitoring()
+        controller.startNfcMonitoring()
         controller.startAdaptiveConnectivityMonitoring()
         controller.startAccessibilityListening()
     }

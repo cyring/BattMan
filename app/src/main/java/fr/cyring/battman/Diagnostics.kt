@@ -27,6 +27,7 @@ import fr.cyring.battman.display.ScreenCasting
 import fr.cyring.battman.location.LocationMonitor
 import fr.cyring.battman.network.AdaptiveConnectivityMonitor
 import fr.cyring.battman.network.NetworkMonitor
+import fr.cyring.battman.network.NfcMonitor
 import fr.cyring.battman.ui.AccessibilityMonitor
 import fr.cyring.battman.ui.IG
 import java.time.Duration
@@ -72,6 +73,7 @@ object Diagnostics {
         bluetoothMonitor: BluetoothMonitor,
         airplaneMonitor: AirplaneMonitor,
         networkMonitor: NetworkMonitor,
+        nfcMonitor: NfcMonitor,
         adaptiveConnectivity: AdaptiveConnectivityMonitor,
         aiMonitor: AiMonitor,
         xiaoAiMonitor: XiaoAiMonitor,
@@ -166,6 +168,7 @@ object Diagnostics {
         deepRow[C.RINGER].value = audioMonitor.buildRingerStatus(context)
         deepRow[C.LOCATION].value = locationMonitor.buildLocationStatus(context)
         deepRow[C.BT_MOD].value = bluetoothMonitor.buildBluetoothStatus(context)
+        deepRow[C.NFC].value = nfcMonitor.buildNfcStatus(context)
         deepRow[C.WIFI].value = networkMonitor.buildWiFiStatus(context)
         deepRow[C.CELLULAR].value = networkMonitor.buildCellularStatus(context)
         deepRow[C.INTERNET].value = networkMonitor.buildInternetStatus(context)
@@ -207,6 +210,7 @@ object Diagnostics {
         bluetoothMonitor: BluetoothMonitor,
         airplaneMonitor: AirplaneMonitor,
         networkMonitor: NetworkMonitor,
+        nfcMonitor: NfcMonitor,
         adaptiveConnectivity: AdaptiveConnectivityMonitor,
         aiMonitor: AiMonitor,
         xiaoAiMonitor: XiaoAiMonitor,
@@ -318,6 +322,7 @@ object Diagnostics {
             /* RINGER   */  row(R.string.ringer, audioMonitor.buildRingerStatus(context)),
             /* LOCATION */  row(R.string.location, locationMonitor.buildLocationStatus(context)),
             /* BT_MOD   */  row(R.string.bluetooth, bluetoothMonitor.buildBluetoothStatus(context)),
+            /* NFC      */  row(R.string.nfc, nfcMonitor.buildNfcStatus(context)),
             /* WIFI     */  row(R.string.wifi, networkMonitor.buildWiFiStatus(context)),
             /* CELLULAR */  row(R.string.cellular, networkMonitor.buildCellularStatus(context)),
             /* INTERNET */  row(R.string.internet, networkMonitor.buildInternetStatus(context)),
@@ -405,6 +410,7 @@ object Diagnostics {
             deepRow[C.RINGER],
             deepRow[C.LOCATION],
             deepRow[C.BT_MOD],
+            deepRow[C.NFC],
             deepRow[C.WIFI],
             deepRow[C.CELLULAR],
             deepRow[C.INTERNET],

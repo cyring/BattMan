@@ -94,7 +94,8 @@ object C {
     const val RINGER: Int = AUDIO + 1
     const val LOCATION: Int = RINGER + 1
     const val BT_MOD: Int = LOCATION + 1
-    const val WIFI: Int = BT_MOD + 1
+    const val NFC: Int = BT_MOD + 1
+    const val WIFI: Int = NFC + 1
     const val CELLULAR: Int = WIFI + 1
     const val INTERNET: Int = CELLULAR + 1
     const val AIRPLANE: Int = INTERNET + 1

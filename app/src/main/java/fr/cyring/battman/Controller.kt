@@ -28,6 +28,7 @@ import fr.cyring.battman.camera.FlashlightMonitor
 import fr.cyring.battman.location.LocationMonitor
 import fr.cyring.battman.network.AdaptiveConnectivityMonitor
 import fr.cyring.battman.network.NetworkMonitor
+import fr.cyring.battman.network.NfcMonitor
 import fr.cyring.battman.ui.AccessibilityMonitor
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +63,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
     private val bluetoothMonitor = BluetoothMonitor(application)
     private val airplaneMonitor = AirplaneMonitor(application)
     private val networkMonitor = NetworkMonitor(application)
+    private val nfcMonitor = NfcMonitor(application)
     private val adaptiveConnectivity = AdaptiveConnectivityMonitor(application)
     private val aiMonitor = AiMonitor(application)
     private val xiaoAiMonitor = XiaoAiMonitor(application)
@@ -152,6 +154,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
             bluetoothMonitor,
             airplaneMonitor,
             networkMonitor,
+            nfcMonitor,
             adaptiveConnectivity,
             aiMonitor,
             xiaoAiMonitor,
@@ -176,6 +179,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
                 bluetoothMonitor,
                 airplaneMonitor,
                 networkMonitor,
+                nfcMonitor,
                 adaptiveConnectivity,
                 aiMonitor,
                 xiaoAiMonitor,
@@ -306,6 +310,14 @@ class Controller(application: Application) : AndroidViewModel(application) {
 
     fun stopNetworkMonitoring() {
         networkMonitor.stopListening()
+    }
+
+    fun startNfcMonitoring() {
+        nfcMonitor.startListening()
+    }
+
+    fun stopNfcMonitoring() {
+        nfcMonitor.stopListening()
     }
 
     fun startAdaptiveConnectivityMonitoring() {

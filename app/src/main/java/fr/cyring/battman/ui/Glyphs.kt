@@ -62,6 +62,7 @@ object IG {
     const val GPS = "_GPS_"
     const val BT = "_BT_"
     const val AIRPLANE = "_AIRPLANE_"
+    const val NFC = "_NFC_"
     const val WIFI = "_WIFI_"
     const val CELLULAR = "_CELLULAR_"
     const val INTERNET = "_INTERNET_"
@@ -106,6 +107,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.GPS -> Icons.Default.GpsFixed
     IG.BT -> Icons.Default.Bluetooth
     IG.AIRPLANE -> Icons.Default.AirplanemodeActive
+    IG.NFC -> Icons.Default.Nfc
     IG.WIFI -> Icons.Default.Wifi
     IG.CELLULAR -> Icons.Default.SignalCellular4Bar
     IG.INTERNET -> Icons.Default.Public
@@ -133,6 +135,7 @@ val defaultInlineGlyphIds = listOf(
     IG.GPS,
     IG.BT,
     IG.AIRPLANE,
+    IG.NFC,
     IG.WIFI,
     IG.CELLULAR,
     IG.INTERNET,
