@@ -468,7 +468,7 @@ class MainActivity : ComponentActivity() {
                     if (BatteryMonitor.predictionMs > 0L) {
                         val formattedDuration = BatteryMonitor.predictionMs.milliseconds.toComponents { d, h, m, _, _ -> if (d > 0) stringResource(R.string.duration_d_h_str_format, d, h) else if (h > 0) stringResource(R.string.duration_h_m_str_format, h, m) else stringResource(R.string.duration_m_str_format, m) }
                         signText = buildAnnotatedString {
-                            appendInlineIcon(IG.ARROW_DOWN, alternateText = "v")
+                            appendInlineIcon(IG.ARROW_DOWN, alternateText = stringResource(R.string._arrow_down_))
                             append(' ')
                             append(formattedDuration)
                         }
@@ -480,7 +480,7 @@ class MainActivity : ComponentActivity() {
                         signColor = centralColor.plus
                         val formattedDuration = BatteryMonitor.timeRemainingMs.milliseconds.toComponents { d, h, m, _, _ -> if (d > 0) stringResource(R.string.duration_d_h_str_format, d, h) else if (h > 0) stringResource(R.string.duration_h_m_str_format, h, m) else stringResource(R.string.duration_m_str_format, m) }
                         signText = buildAnnotatedString {
-                            appendInlineIcon(IG.ARROW_UP, alternateText = "^")
+                            appendInlineIcon(IG.ARROW_UP, alternateText = stringResource(R.string._arrow_up_))
                             append(' ')
                             append(formattedDuration)
                         }
