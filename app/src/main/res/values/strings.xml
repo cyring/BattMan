@@ -103,6 +103,7 @@
     <string name="refresh_rate">Smooth display</string>
     <string name="resolution">Resolution</string>
     <string name="density">Density</string>
+    <string name="hdr" translatable="false">HDR</string>
     <string name="reference_dpi">Reference %d dpi</string>
     <string name="screen_timeout">Screen timeout</string>
     <string name="screen_saver">Screen Saver</string>

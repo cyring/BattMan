@@ -84,7 +84,8 @@ object C {
     @Suppress("SpellCheckingInspection")
     const val DISP_RES: Int = SMOOTH + 1
     const val DENSITY: Int = DISP_RES + 1
-    const val TIMEOUT: Int = DENSITY + 1
+    const val HDR: Int = DENSITY + 1
+    const val TIMEOUT: Int = HDR + 1
     const val SCR_SAV: Int = TIMEOUT + 1
     const val SCR_OFF: Int = SCR_SAV + 1
     const val AWAKE: Int = SCR_OFF + 1

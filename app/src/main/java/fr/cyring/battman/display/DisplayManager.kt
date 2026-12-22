@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.provider.Settings.System.getInt
 import android.util.DisplayMetrics
 import android.view.Display
+import android.view.Display.HdrCapabilities.*
 import android.widget.Toast
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -52,7 +53,8 @@ data class DisplayInfo(
     val screenTimeoutMs: Long,
     val screenSaverEnabled: Boolean?,
     val stayAwake: Int,
-    val ui: UiMode
+    val ui: UiMode,
+    val hdr: HdrCap
 ) {
     data class ResolutionMetrics(
         val currentWidth: Int = 0,
@@ -108,7 +110,31 @@ data class DisplayInfo(
     data class UiMode(
         val mode: UiModeEnum
     )
+
+    data class HdrCap(
+        val type: Int
+    )
 }
+
+const val HDR_SDR: Int = 0
+const val DOLBY_VISION: Int = HDR_SDR + 1
+const val HDR10: Int = DOLBY_VISION + 1
+const val HLG: Int = HDR10 + 1
+const val HDR10_PLUS: Int = HLG + 1
+const val HLG_PLUS: Int = HDR10_PLUS + 1
+const val HDR_AUTO: Int = HLG_PLUS + 1
+const val HDR_INVALID: Int = HDR_AUTO + 1
+
+private val hdrLogo: Array<Pair<String, String>> = arrayOf(
+    Pair(IG.SDR,        "SDR"),
+    Pair(IG.HDR,        "Dolby Vision"),
+    Pair(IG.HDR,        "HDR10"),
+    Pair(IG.HDR,        "HLG"),
+    Pair(IG.HDR_PLUS,   "HDR10+"),
+    Pair(IG.HDR_PLUS,   "HLG+"),
+    Pair(IG.HDR_AUTO,   "Auto"),
+    Pair(IG.HDR_OFF,    "?")
+)
 
 object Display {
     fun collect(ctx: Context): DisplayInfo {
@@ -207,6 +233,27 @@ object Display {
             UI_FAILURE
         }
 
+        @Suppress("DEPRECATION")
+        val sdkSwitch = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                defaultDisplay?.mode?.supportedHdrTypes[0]
+            } else {
+                defaultDisplay?.hdrCapabilities?.supportedHdrTypes[0]
+            }
+        } catch (_: Exception) {
+            null
+        }
+        val hdrType: Int = when (sdkSwitch) {
+            /* 0x00000001 */    HDR_TYPE_DOLBY_VISION -> DOLBY_VISION
+            /* 0x00000002 */    HDR_TYPE_HDR10 -> HDR10
+            /* 0x00000003 */    HDR_TYPE_HLG -> HLG
+            /* 0x00000004 */    HDR_TYPE_HDR10_PLUS -> HDR10_PLUS
+            /* 0x00000006 */    HDR_TYPE_HLG_PLUS -> HLG_PLUS
+            @Suppress("SpellCheckingInspection")
+            /* 0xFFFFFFFF */    HDR_TYPE_INVALID -> HDR_INVALID
+            else -> if (defaultDisplay != null  && defaultDisplay.isHdr == true) HDR_AUTO else HDR_SDR
+        }
+
         return DisplayInfo(
             brightness = brightness,
             adaptive = adaptive,
@@ -236,6 +283,9 @@ object Display {
             stayAwake = stayAwake,
             ui = DisplayInfo.UiMode(
                 mode = uiModeType
+            ),
+            hdr = DisplayInfo.HdrCap(
+                type = hdrType
             )
         )
     }
@@ -395,4 +445,10 @@ object Display {
             }
         )
     )
+
+    fun buildHDR(display: DisplayInfo) = buildAnnotatedString {
+        appendInlineIcon(hdrLogo[display.hdr.type].first)
+        append(' ')
+        append(hdrLogo[display.hdr.type].second)
+    }
 }

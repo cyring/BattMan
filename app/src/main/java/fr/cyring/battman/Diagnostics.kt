@@ -161,6 +161,7 @@ object Diagnostics {
         deepRow[C.SMOOTH].value = Display.buildSmoothDisplay(context, display)
         deepRow[C.DISP_RES].value = Display.buildResolutionMetrics(display)
         deepRow[C.DENSITY].value = Display.buildDensityMetrics(context, display)
+        deepRow[C.HDR].value = Display.buildHDR(display)
         deepRow[C.TIMEOUT].value = Display.buildScreenTimeout(context, display)
         deepRow[C.SCR_SAV].value = Display.buildScreenSaver(context, display)
         deepRow[C.SCR_OFF].value = Display.buildLastScreenOffDuration(context, timeTracker.lastScreenOffDurationMs)
@@ -317,6 +318,7 @@ object Diagnostics {
             /* SMOOTH   */  row(R.string.refresh_rate, Display.buildSmoothDisplay(context, display)),
             /* DISP_RES */  row(R.string.resolution, Display.buildResolutionMetrics(display)),
             /* DENSITY  */  row(R.string.density, Display.buildDensityMetrics(context, display)),
+            /* HDR      */  row(R.string.hdr, Display.buildHDR(display)),
             /* TIMEOUT  */  row(R.string.screen_timeout, Display.buildScreenTimeout(context, display)),
             /* SCR_SAV  */  row(R.string.screen_saver, Display.buildScreenSaver(context, display)),
             /* SCR_OFF  */  row(R.string.screen_off, Display.buildLastScreenOffDuration(context, timeTracker.lastScreenOffDurationMs)),
@@ -400,6 +402,7 @@ object Diagnostics {
             deepRow[C.SMOOTH],
             deepRow[C.DISP_RES],
             deepRow[C.DENSITY],
+            deepRow[C.HDR],
 
             ReportRow(IG.ALARM_CLOCK, AnnotatedString(""), "", R.string._alarm_clock_), /* ⏰ */
 

@@ -76,6 +76,11 @@ object IG {
     const val RNG_NORMAL = "_RNG_NORMAL_"
     const val RNG_VIBRATE = "_RNG_VIBRATE_"
     const val RNG_SILENT = "_RNG_SILENT_"
+    const val SDR = "_SDR_"
+    const val HDR = "_HDR_"
+    const val HDR_PLUS = "_HDR_PLUS_"
+    const val HDR_AUTO = "_HDR_AUTO_"
+    const val HDR_OFF = "_HDR_OFF_"
 }
 
 fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
@@ -125,6 +130,11 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.RNG_NORMAL -> Icons.AutoMirrored.Filled.VolumeUp
     IG.RNG_VIBRATE -> Icons.Default.Vibration
     IG.RNG_SILENT -> Icons.AutoMirrored.Filled.VolumeOff
+    IG.SDR -> Icons.Default.Hd
+    IG.HDR -> Icons.Default.HdrOn
+    IG.HDR_PLUS -> Icons.Default.HdrPlus
+    IG.HDR_AUTO -> Icons.Default.HdrAuto
+    IG.HDR_OFF -> Icons.Default.HdrOff
     else -> Icons.Default.Info
 }
 
@@ -153,7 +163,12 @@ val defaultInlineGlyphIds = listOf(
     IG.INTERNET,
     IG.RNG_NORMAL,
     IG.RNG_VIBRATE,
-    IG.RNG_SILENT
+    IG.RNG_SILENT,
+    IG.SDR,
+    IG.HDR,
+    IG.HDR_PLUS,
+    IG.HDR_AUTO,
+    IG.HDR_OFF
 )
 
 data class InlineLabel(
