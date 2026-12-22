@@ -60,6 +60,7 @@ object Diagnostics {
     fun buildSystemInfo(): String = buildString {
         append ("${Build.MANUFACTURER} ${Build.MODEL} - Android ${Build.VERSION.RELEASE} - API ${Build.VERSION.SDK_INT}")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) append (" - SoC ${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}")
+        append(" - ${Runtime.getRuntime().availableProcessors()} CPU")
     }
 
     fun updateReport(

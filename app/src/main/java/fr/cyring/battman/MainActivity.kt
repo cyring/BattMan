@@ -495,34 +495,35 @@ class MainActivity : ComponentActivity() {
                     Row(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Bottom
-                    )
-                    {
-                        Text(
-                            text = signText,
-                            inlineContent = rememberInlineGlyphContent(tint = signColor),
-                            color = signColor,
-                            style = TextStyle(fontSize = 24.sp),
-                            modifier = Modifier
-                                .padding(start = 16.dp, bottom = 16.dp)
-                                .semantics{
-                                    contentDescription = signDesc
-                                    stateDescription = signState
+                    ) {
+                        SelectionContainer() {
+                            Text(
+                                text = signText,
+                                inlineContent = rememberInlineGlyphContent(tint = signColor),
+                                color = signColor,
+                                style = TextStyle(fontSize = 24.sp),
+                                modifier = Modifier
+                                    .padding(start = 16.dp, bottom = 16.dp)
+                                    .semantics {
+                                        contentDescription = signDesc
+                                        stateDescription = signState
+                                    },
+                            )
+                            Text(
+                                text = buildAnnotatedString {
+                                    append(batteryPercent.toString())
+                                    withStyle(style = SpanStyle(fontSize = 24.sp)) {
+                                        append("%")
+                                    }
                                 },
-                        )
-                        Text(
-                            text = buildAnnotatedString {
-                                append(batteryPercent.toString())
-                                withStyle(style = SpanStyle(fontSize = 24.sp)) {
-                                    append("%")
-                                }
-                            },
-                            style = fontConfig.levelStyle,
-                            textAlign = TextAlign.Right,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(end = 16.dp),
-                            color = levelColor
-                        )
+                                style = fontConfig.levelStyle,
+                                textAlign = TextAlign.Right,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(end = 16.dp),
+                                color = levelColor
+                            )
+                        }
                     }
 
                     BoxWithConstraints(
@@ -594,22 +595,24 @@ class MainActivity : ComponentActivity() {
                     }
                     Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.5f))
 
-                    Text(
-                        text = sysInfo,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                        color = centralColor.ui.secondary,
-                        style = fontConfig.sysInfoStyle,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .basicMarquee(
-                                animationMode = MarqueeAnimationMode.Immediately,
-                                iterations = Int.MAX_VALUE,
-                                initialDelayMillis = 3500
-                            )
-                    )
+                    SelectionContainer() {
+                        Text(
+                            text = sysInfo,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            color = centralColor.ui.secondary,
+                            style = fontConfig.sysInfoStyle,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .basicMarquee(
+                                    animationMode = MarqueeAnimationMode.Immediately,
+                                    iterations = Int.MAX_VALUE,
+                                    initialDelayMillis = 3500
+                                )
+                        )
+                    }
                 }
             }
         }
