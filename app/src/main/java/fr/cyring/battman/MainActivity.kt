@@ -491,12 +491,11 @@ class MainActivity : ComponentActivity() {
                         signDesc = ""
                         signState = ""
                     }
-
-                    Row(
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Bottom
-                    ) {
-                        SelectionContainer() {
+                    SelectionContainer {
+                        Row(
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Bottom
+                        ) {
                             Text(
                                 text = signText,
                                 inlineContent = rememberInlineGlyphContent(tint = signColor),
@@ -595,7 +594,7 @@ class MainActivity : ComponentActivity() {
                     }
                     Spacer(modifier = Modifier.height(fontConfig.lineHeight * 0.5f))
 
-                    SelectionContainer() {
+                    SelectionContainer {
                         Text(
                             text = sysInfo,
                             maxLines = 1,
