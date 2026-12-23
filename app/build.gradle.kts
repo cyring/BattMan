@@ -27,8 +27,8 @@ android {
         applicationId = "fr.cyring.battman"
         minSdk = 26
         targetSdk = 37
-        versionCode = 47
-        versionName = "0.47"
+        versionCode = 48
+        versionName = "0.48"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // BEGIN(Firebase:Crashlytics)
@@ -38,7 +38,12 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
     compileOptions {
