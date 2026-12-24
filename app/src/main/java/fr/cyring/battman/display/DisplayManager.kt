@@ -330,7 +330,18 @@ object Display {
     }
 
     fun buildNightLight(ctx: Context, display: DisplayInfo): AnnotatedString =
-        AnnotatedString(ctx.getString(if (display.nightState == true) R.string.activated else R.string.deactivated))
+        buildAnnotatedString {
+            if (display.nightState == true) {
+                appendInlineIcon(IG.NIGHT_LT_ON, ctx.getString(R.string._night_light_on))
+                append(' ')
+                append(ctx.getString(R.string.activated))
+            }
+            else {
+                appendInlineIcon(IG.NIGHT_LT_OFF, ctx.getString(R.string._night_light_off))
+                append(' ')
+                append(ctx.getString(R.string.deactivated))
+            }
+        }
 
     fun buildTouchScreen(ctx: Context, display: DisplayInfo) = AnnotatedString(
         ctx.getString(

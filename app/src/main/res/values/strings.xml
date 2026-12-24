@@ -33,6 +33,8 @@
     <string name="_rng_normal_" translatable="false">🔔</string>
     <string name="_rng_vibrate_" translatable="false">💤</string>
     <string name="_rng_silent_" translatable="false">🔕</string>
+    <string name="_night_light_on" translatable="false">🌗</string>
+    <string name="_night_light_off" translatable="false">🌓</string>
     <string name="boot_splash" translatable="false">BattMan</string>
     <string name="app_name">BattMan</string>
     <string name="application">Application</string>
