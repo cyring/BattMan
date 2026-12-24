@@ -80,7 +80,8 @@ object C {
     const val ADAPTIVE: Int = BRIGHT + 1
     const val DARK_MOD: Int = ADAPTIVE + 1
     const val NIGHT_LT: Int = DARK_MOD + 1
-    const val TOUCH: Int = NIGHT_LT + 1
+    const val EXTRA_DIM: Int = NIGHT_LT + 1
+    const val TOUCH: Int = EXTRA_DIM + 1
     const val UI_MODE: Int = TOUCH + 1
     const val SMOOTH: Int = UI_MODE + 1
     @Suppress("SpellCheckingInspection")
@@ -455,6 +456,18 @@ object Resolver {
     ): Int {
         return try {
             Settings.Global.getInt(contentResolver, key, defaultValue)
+        } catch (_: Exception) {
+            defaultValue
+        }
+    }
+
+    fun safeSecureInt(
+        contentResolver: ContentResolver,
+        key: String,
+        defaultValue: Int? = null
+    ): Int? {
+        return try {
+            Settings.Secure.getInt(contentResolver, key)
         } catch (_: Exception) {
             defaultValue
         }

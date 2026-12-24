@@ -95,6 +95,7 @@
     <string name="adaptive">Adaptive</string>
     <string name="mode_dark">Dark theme</string>
     <string name="night_light">Night Light</string>
+    <string name="extra_dim" translatable="false">Extra dim</string>
     <string name="touchscreen">Touch screen</string>
     <string name="finger">Finger</string>
     <string name="notouch">Non-touch</string>

@@ -159,6 +159,7 @@ object Diagnostics {
         deepRow[C.ADAPTIVE].value = Display.buildAdaptiveMode(context, display)
         deepRow[C.DARK_MOD].value = Display.buildDarkTheme(context, display)
         deepRow[C.NIGHT_LT].value = Display.buildNightLight(context, display)
+        deepRow[C.EXTRA_DIM].value = Display.buildExtraDIM(context, display)
         deepRow[C.TOUCH].value = Display.buildTouchScreen(context, display)
         deepRow[C.UI_MODE].value = Display.buildUiMode(context, display)
         deepRow[C.SMOOTH].value = Display.buildSmoothDisplay(context, display)
@@ -318,6 +319,7 @@ object Diagnostics {
             /* ADAPTIVE */  row(R.string.adaptive, Display.buildAdaptiveMode(context, display)),
             /* DARK_MOD */  row(R.string.mode_dark, Display.buildDarkTheme(context, display)),
             /* NIGHT_LT */  row(R.string.night_light, Display.buildNightLight(context, display)),
+            /* EXTRA_DIM*/  row(R.string.extra_dim, Display.buildExtraDIM(context, display)),
             /* TOUCH    */  row(R.string.touchscreen, Display.buildTouchScreen(context, display)),
             /* UI_MODE  */  row(R.string.ui, Display.buildUiMode(context, display)),
             /* SMOOTH   */  row(R.string.refresh_rate, Display.buildSmoothDisplay(context, display)),
@@ -403,6 +405,7 @@ object Diagnostics {
             deepRow[C.ADAPTIVE],
             deepRow[C.DARK_MOD],
             deepRow[C.NIGHT_LT],
+            deepRow[C.EXTRA_DIM],
             deepRow[C.TOUCH],
             deepRow[C.UI_MODE],
             deepRow[C.SMOOTH],

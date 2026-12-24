@@ -21,6 +21,7 @@ import androidx.compose.ui.text.withStyle
 import fr.cyring.battman.C
 import fr.cyring.battman.M
 import fr.cyring.battman.Preferences
+import fr.cyring.battman.Resolver
 import fr.cyring.battman.R
 import fr.cyring.battman.ui.IG
 import fr.cyring.battman.ui.appendInlineIcon
@@ -57,6 +58,7 @@ data class DisplayInfo(
     val adaptive: Boolean,
     val darkState: Boolean,
     val nightState: Boolean?,
+    val extraDim: Boolean?,
     val touchKind: Int,
     val refreshRate: Float,
     val resolution: ResolutionMetrics,
@@ -181,14 +183,7 @@ object Display {
             -1L
         }
 
-        val screenSaverEnabled = try {
-            Settings.Secure.getInt(
-                ctx.contentResolver,
-                "screensaver_enabled"
-            ) != 0
-        } catch (_: Exception) {
-            null
-        }
+        val screenSaverEnabled = Resolver.safeSecureInt(resolver, "screensaver_enabled")?.let { it != 0 }
 
         val stayAwake = try {
             Settings.Global.getInt(ctx.contentResolver, Settings.Global.STAY_ON_WHILE_PLUGGED_IN)
@@ -270,15 +265,8 @@ object Display {
             brightness = brightness,
             adaptive = adaptive,
             darkState = (sysConf.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES,
-            nightState = try {
-                Settings.Secure.getInt(
-                    ctx.contentResolver,
-                    "night_display_activated",
-                    0
-                ) == 1
-            } catch (_: Exception) {
-                null
-            },
+            nightState = Resolver.safeSecureInt(resolver, "night_display_activated")?.let { it != 0 },
+            extraDim = Resolver.safeSecureInt(resolver, "reduce_bright_colors_activated")?.let { it != 0 },
             touchKind = sysConf.touchscreen,
             refreshRate = try {
                 defaultDisplay?.refreshRate ?: 0f
@@ -335,10 +323,20 @@ object Display {
                 appendInlineIcon(IG.NIGHT_LT_ON, ctx.getString(R.string._night_light_on))
                 append(' ')
                 append(ctx.getString(R.string.activated))
-            }
-            else {
+            } else {
                 appendInlineIcon(IG.NIGHT_LT_OFF, ctx.getString(R.string._night_light_off))
                 append(' ')
+                append(ctx.getString(R.string.deactivated))
+            }
+        }
+
+    fun buildExtraDIM(ctx: Context, display: DisplayInfo): AnnotatedString =
+        buildAnnotatedString {
+            if (display.extraDim == true) {
+                appendInlineIcon(IG.EXTRA_DIM, ctx.getString(R.string._night_light_on))
+                append(' ')
+                append(ctx.getString(R.string.activated))
+            } else {
                 append(ctx.getString(R.string.deactivated))
             }
         }
