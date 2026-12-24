@@ -2,6 +2,7 @@
 <resources>
     <string name="language" translatable="true">es</string>
     <string name="app_name">BattMan</string>
+    <string name="application">Aplicación</string>
     <string name="subtitle">El administrador de la batería</string>
     <string name="level">Nivel</string>
     <string name="cycle">Ciclo</string>
@@ -24,6 +25,7 @@
     <string name="prediction">Tiempo descarga</string>
     <string name="totally_empty">Agotada</string>
     <string name="adaptive_cn">Autonomía</string>
+    <string name="data_saver">Ahorro de datos</string>
     <string name="charging">Cargando</string>
     <string name="discharging">Descarga</string>
     <string name="full">Completa</string>

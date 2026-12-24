@@ -2,6 +2,7 @@
 <resources>
     <string name="language" translatable="true">fr</string>
     <string name="app_name">BattMan</string>
+    <string name="application">Application</string>
     <string name="subtitle">Le gestionnaire de batterie</string>
     <string name="level">Niveau</string>
     <string name="cycle">Cycles</string>
@@ -24,6 +25,7 @@
     <string name="prediction">Temps décharge</string>
     <string name="totally_empty">Batterie vide</string>
     <string name="adaptive_cn">Autonomie</string>
+    <string name="data_saver">Économie Données</string>
     <string name="charging">En charge</string>
     <string name="discharging">En décharge</string>
     <string name="full">Pleine</string>

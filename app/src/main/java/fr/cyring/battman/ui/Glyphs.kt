@@ -45,6 +45,8 @@ object IG {
     const val BATTERY = "_BATTERY_"
     const val DISPLAY = "_DISPLAY_"
     const val NETWORK = "_NETWORK_"
+    const val DATA_SAVER_ON = "_DATA_SAVER_ON_"
+    const val DATA_SAVER_OFF = "_DATA_SAVER_OFF_"
     const val CAST = "_CAST_"
     const val DND_OFF = "_DND_OFF_"
     const val DND_SILENCE = "_DND_SILENCE_"
@@ -102,6 +104,8 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.BATTERY -> Icons.Default.BatteryChargingFull
     IG.DISPLAY -> Icons.Default.BrightnessHigh
     IG.NETWORK -> Icons.Default.Cable
+    IG.DATA_SAVER_ON -> Icons.Default.DataSaverOn
+    IG.DATA_SAVER_OFF -> Icons.Default.DataSaverOff
     IG.CAST -> Icons.Default.Cast
     IG.DND_OFF -> Icons.Default.DoNotDisturbOff
     IG.DND_SILENCE -> Icons.Default.DoNotDisturbOnTotalSilence
@@ -143,6 +147,8 @@ val defaultInlineGlyphIds = listOf(
     IG.ARROW_DOWN,
     IG.ARROW_UP,
     IG.NETWORK,
+    IG.DATA_SAVER_ON,
+    IG.DATA_SAVER_OFF,
     IG.CAST,
     IG.DND_OFF,
     IG.DND_SILENCE,

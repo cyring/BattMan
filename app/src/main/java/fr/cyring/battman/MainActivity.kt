@@ -348,6 +348,7 @@ class MainActivity : ComponentActivity() {
         controller.stopNetworkMonitoring()
         controller.stopNfcMonitoring()
         controller.stopAdaptiveConnectivityMonitoring()
+        controller.stopConnectivityListening()
         controller.stopAccessibilityListening()
         controller.stopDoNotDisturbListening()
     }
@@ -377,6 +378,7 @@ class MainActivity : ComponentActivity() {
         controller.startNetworkMonitoring()
         controller.startNfcMonitoring()
         controller.startAdaptiveConnectivityMonitoring()
+        controller.startConnectivityListening()
         controller.startAccessibilityListening()
         controller.startDoNotDisturbListening()
     }

@@ -24,22 +24,33 @@ import fr.cyring.battman.Preferences
 import fr.cyring.battman.R
 import fr.cyring.battman.ui.IG
 import fr.cyring.battman.ui.appendInlineIcon
-import fr.cyring.battman.display.UiModeEnum.*
 import fr.cyring.battman.waitingStyle
 import kotlin.Int
 import kotlin.time.Duration.Companion.milliseconds
 
-enum class UiModeEnum {
-    UI_UNKNOWN,
-    UI_NORMAL,
-    UI_DESK,
-    UI_CAR,
-    UI_TELEVISION,
-    UI_APPLIANCE,
-    UI_WATCH,
-    UI_VR_HEADSET,
-    UI_FAILURE
-}
+private const val UI_UNDEFINED: Int = 0
+private const val UI_NORMAL: Int = UI_UNDEFINED + 1
+private const val UI_DESK: Int = UI_NORMAL + 1
+private const val UI_CAR: Int = UI_DESK + 1
+private const val UI_TELEVISION: Int = UI_CAR + 1
+private const val UI_APPLIANCE: Int = UI_TELEVISION + 1
+private const val UI_WATCH: Int = UI_APPLIANCE + 1
+private const val UI_VR_HEADSET: Int = UI_WATCH + 1
+private const val UI_UNKNOWN: Int = UI_VR_HEADSET + 1
+private const val UI_FAILURE: Int = UI_UNKNOWN + 1
+
+private val uiResource = arrayOf(
+    /* UI_UNDEFINED */  R.string.undefined,
+    /* UI_NORMAL    */  R.string.ui_normal,
+    /* UI_DESK      */  R.string.ui_desk,
+    /* UI_CAR       */  R.string.ui_car,
+    /* UI_TELEVISION*/  R.string.ui_television,
+    /* UI_APPLIANCE */  R.string.ui_appliance,
+    /* UI_WATCH     */  R.string.ui_watch,
+    /* UI_VR_HEADSET*/  R.string.ui_vr_headset,
+    /* UI_UNKNOWN   */  R.string.unknown,
+    /* UI_FAILURE   */  R.string.unsupported
+)
 
 data class DisplayInfo(
     val brightness: Int,
@@ -108,7 +119,7 @@ data class DisplayInfo(
     }
 
     data class UiMode(
-        val mode: UiModeEnum
+        val mode: Int
     )
 
     data class HdrCap(
@@ -116,24 +127,24 @@ data class DisplayInfo(
     )
 }
 
-const val HDR_SDR: Int = 0
-const val DOLBY_VISION: Int = HDR_SDR + 1
-const val HDR10: Int = DOLBY_VISION + 1
-const val HLG: Int = HDR10 + 1
-const val HDR10_PLUS: Int = HLG + 1
-const val HLG_PLUS: Int = HDR10_PLUS + 1
-const val HDR_AUTO: Int = HLG_PLUS + 1
-const val HDR_INVALID: Int = HDR_AUTO + 1
+private const val HDR_SDR: Int = 0
+private const val DOLBY_VISION: Int = HDR_SDR + 1
+private const val HDR10: Int = DOLBY_VISION + 1
+private const val HLG: Int = HDR10 + 1
+private const val HDR10_PLUS: Int = HLG + 1
+private const val HLG_PLUS: Int = HDR10_PLUS + 1
+private const val HDR_AUTO: Int = HLG_PLUS + 1
+private const val HDR_INVALID: Int = HDR_AUTO + 1
 
 private val hdrLogo: Array<Pair<String, String>> = arrayOf(
-    Pair(IG.SDR,        "SDR"),
-    Pair(IG.HDR,        "Dolby Vision"),
-    Pair(IG.HDR,        "HDR10"),
-    Pair(IG.HDR,        "HLG"),
-    Pair(IG.HDR_PLUS,   "HDR10+"),
-    Pair(IG.HDR_PLUS,   "HLG+"),
-    Pair(IG.HDR_AUTO,   "Auto"),
-    Pair(IG.HDR_OFF,    "?")
+    /* HDR_SDR      */  Pair(IG.SDR,        "SDR"),
+    /* DOLBY_VISION */  Pair(IG.HDR,        "Dolby Vision"),
+    /* HDR10        */  Pair(IG.HDR,        "HDR10"),
+    /* HLG          */  Pair(IG.HDR,        "HLG"),
+    /* HDR10_PLUS   */  Pair(IG.HDR_PLUS,   "HDR10+"),
+    /* HLG_PLUS     */  Pair(IG.HDR_PLUS,   "HLG+"),
+    /* HDR_AUTO     */  Pair(IG.HDR_AUTO,   "Auto"),
+    /* HDR_INVALID  */  Pair(IG.HDR_OFF,    "?")
 )
 
 object Display {
@@ -218,8 +229,9 @@ object Display {
         val displayMetrics: DisplayMetrics = ctx.resources.displayMetrics
 
         val uiModeManager = ctx.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
-        val uiModeType: UiModeEnum = try {
+        val uiModeType: Int = try {
             when (uiModeManager?.currentModeType) {
+                Configuration.UI_MODE_TYPE_UNDEFINED -> UI_UNDEFINED
                 Configuration.UI_MODE_TYPE_NORMAL -> UI_NORMAL
                 Configuration.UI_MODE_TYPE_DESK -> UI_DESK
                 Configuration.UI_MODE_TYPE_CAR -> UI_CAR
@@ -431,19 +443,7 @@ object Display {
     }
 
     fun buildUiMode(ctx: Context, display: DisplayInfo) = AnnotatedString(
-        ctx.getString(
-            when (display.ui.mode) {
-                UI_UNKNOWN -> R.string.unknown
-                UI_NORMAL -> R.string.ui_normal
-                UI_DESK -> R.string.ui_desk
-                UI_CAR -> R.string.ui_car
-                UI_TELEVISION -> R.string.ui_television
-                UI_APPLIANCE -> R.string.ui_appliance
-                UI_WATCH -> R.string.ui_watch
-                UI_VR_HEADSET -> R.string.ui_vr_headset
-                UI_FAILURE -> R.string.unsupported
-            }
-        )
+        ctx.getString(uiResource[display.ui.mode])
     )
 
     fun buildHDR(display: DisplayInfo) = buildAnnotatedString {

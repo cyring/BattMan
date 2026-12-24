@@ -2,6 +2,7 @@
 <resources>
     <string name="language" translatable="true">de</string>
     <string name="app_name">BattMan</string>
+    <string name="application">Anwendung</string>
     <string name="subtitle">Der Akku-Manager</string>
     <string name="level">Ladestand</string>
     <string name="cycle">Zyklen</string>
@@ -24,6 +25,7 @@
     <string name="prediction">Restlaufzeit</string>
     <string name="totally_empty">Entladen um</string>
     <string name="adaptive_cn">Akkulaufzeit</string>
+    <string name="data_saver">Datensparmodus</string>
     <string name="charging">Wird geladen</string>
     <string name="discharging">Wird entladen</string>
     <string name="full">Voll</string>

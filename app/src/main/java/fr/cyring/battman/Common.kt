@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
+import android.os.LocaleList
 import android.os.Looper
 import android.provider.Settings
 import androidx.annotation.StringRes
@@ -74,7 +75,8 @@ object C {
     const val PREDICT: Int = BAT_LOW + 1
     const val EMPTY: Int = PREDICT + 1
     const val ADAPT_CN: Int = EMPTY + 1
-    const val BRIGHT: Int = ADAPT_CN + 1
+    const val DAT_SAVER: Int = ADAPT_CN + 1
+    const val BRIGHT: Int = DAT_SAVER + 1
     const val ADAPTIVE: Int = BRIGHT + 1
     const val DARK_MOD: Int = ADAPTIVE + 1
     const val NIGHT_LT: Int = DARK_MOD + 1
@@ -190,7 +192,7 @@ fun restoreLocaleFromTag(
     Locale.setDefault(orderedLocales.first())
 
     val config = Configuration(cfg).apply {
-        setLocales(android.os.LocaleList(*orderedLocales.toTypedArray()))
+        setLocales(LocaleList(*orderedLocales.toTypedArray()))
     }
 
     @Suppress("DEPRECATION")

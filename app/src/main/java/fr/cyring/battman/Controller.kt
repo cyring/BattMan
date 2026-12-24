@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.net.ConnectivityManager
 import android.os.PowerManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,6 +28,7 @@ import fr.cyring.battman.bluetooth.BluetoothMonitor
 import fr.cyring.battman.camera.FlashlightMonitor
 import fr.cyring.battman.location.LocationMonitor
 import fr.cyring.battman.network.AdaptiveConnectivityMonitor
+import fr.cyring.battman.network.ConnectivityMonitor
 import fr.cyring.battman.network.NetworkMonitor
 import fr.cyring.battman.network.NfcMonitor
 import fr.cyring.battman.ui.AccessibilityMonitor
@@ -66,6 +68,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
     private val networkMonitor = NetworkMonitor(application)
     private val nfcMonitor = NfcMonitor(application)
     private val adaptiveConnectivity = AdaptiveConnectivityMonitor(application)
+    private val connectivityMonitor = ConnectivityMonitor(application)
     private val aiMonitor = AiMonitor(application)
     private val xiaoAiMonitor = XiaoAiMonitor(application)
     private val bixbyMonitor = BixbyMonitor(application)
@@ -158,6 +161,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
             networkMonitor,
             nfcMonitor,
             adaptiveConnectivity,
+            connectivityMonitor,
             aiMonitor,
             xiaoAiMonitor,
             bixbyMonitor,
@@ -184,6 +188,7 @@ class Controller(application: Application) : AndroidViewModel(application) {
                 networkMonitor,
                 nfcMonitor,
                 adaptiveConnectivity,
+                connectivityMonitor,
                 aiMonitor,
                 xiaoAiMonitor,
                 bixbyMonitor,
@@ -330,6 +335,14 @@ class Controller(application: Application) : AndroidViewModel(application) {
 
     fun stopAdaptiveConnectivityMonitoring() {
         adaptiveConnectivity.stopListening()
+    }
+
+    fun startConnectivityListening() {
+        connectivityMonitor.startListening()
+    }
+
+    fun stopConnectivityListening() {
+        connectivityMonitor.stopListening()
     }
 
     fun startAccessibilityListening() {

@@ -6,6 +6,8 @@
     <string name="_battery_" translatable="false">\uD83D\uDD0B</string>
     <string name="_display_" translatable="false">\uD83D\uDD06</string>
     <string name="_network_" translatable="false">🖧</string>
+    <string name="_data_saver_on_" translatable="false">🌒</string>
+    <string name="_data_saver_off_" translatable="false">🌘</string>
     <string name="_cast_" translatable="false">📺</string>
     <string name="_dnd_" translatable="false">🏖</string>
     <string name="_alarm_clock_" translatable="false">\u23F0</string>
@@ -33,6 +35,7 @@
     <string name="_rng_silent_" translatable="false">🔕</string>
     <string name="boot_splash" translatable="false">BattMan</string>
     <string name="app_name">BattMan</string>
+    <string name="application">Application</string>
     <string name="subtitle">The Battery Manager</string>
     <string name="level">Level</string>
     <string name="cycle">Cycle</string>
@@ -55,6 +58,7 @@
     <string name="prediction">Time to low</string>
     <string name="totally_empty">Battery empty</string>
     <string name="adaptive_cn">Battery life</string>
+    <string name="data_saver">Data Saver</string>
     <string name="charging">Charging</string>
     <string name="discharging">Discharging</string>
     <string name="full">Full</string>
