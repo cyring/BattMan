@@ -60,6 +60,7 @@
     <string name="adaptive">Adaptativo</string>
     <string name="mode_dark">Tema oscuro</string>
     <string name="night_light">Luz nocturna</string>
+    <string name="inversion">Inversión</string>
     <string name="touchscreen">Pantalla táctil</string>
     <string name="finger">Táctil</string>
     <string name="notouch">No táctil</string>

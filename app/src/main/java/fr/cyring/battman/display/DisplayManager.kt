@@ -58,6 +58,7 @@ data class DisplayInfo(
     val adaptive: Boolean,
     val darkState: Boolean,
     val nightState: Boolean?,
+    val inversion: Boolean?,
     val extraDim: Boolean?,
     val touchKind: Int,
     val refreshRate: Float,
@@ -266,6 +267,7 @@ object Display {
             adaptive = adaptive,
             darkState = (sysConf.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES,
             nightState = Resolver.safeSecureInt(resolver, "night_display_activated")?.let { it != 0 },
+            inversion = Resolver.safeSecureInt(resolver, Settings.Secure.ACCESSIBILITY_DISPLAY_INVERSION_ENABLED)?.let { it != 0 },
             extraDim = Resolver.safeSecureInt(resolver, "reduce_bright_colors_activated")?.let { it != 0 },
             touchKind = sysConf.touchscreen,
             refreshRate = try {
@@ -325,6 +327,19 @@ object Display {
                 append(ctx.getString(R.string.activated))
             } else {
                 appendInlineIcon(IG.NIGHT_LT_OFF, ctx.getString(R.string._night_light_off))
+                append(' ')
+                append(ctx.getString(R.string.deactivated))
+            }
+        }
+
+    fun buildInversion(ctx: Context, display: DisplayInfo): AnnotatedString =
+        buildAnnotatedString{
+            if (display.inversion == true) {
+                appendInlineIcon(IG.INVERT_COLORS_ON, ctx.getString(R.string._night_light_on))
+                append(' ')
+                append(ctx.getString(R.string.activated))
+            } else {
+                appendInlineIcon(IG.INVERT_COLORS_OFF, ctx.getString(R.string._night_light_off))
                 append(' ')
                 append(ctx.getString(R.string.deactivated))
             }

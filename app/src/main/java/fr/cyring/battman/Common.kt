@@ -80,7 +80,8 @@ object C {
     const val ADAPTIVE: Int = BRIGHT + 1
     const val DARK_MOD: Int = ADAPTIVE + 1
     const val NIGHT_LT: Int = DARK_MOD + 1
-    const val EXTRA_DIM: Int = NIGHT_LT + 1
+    const val INVERSION: Int = NIGHT_LT + 1
+    const val EXTRA_DIM: Int = INVERSION + 1
     const val TOUCH: Int = EXTRA_DIM + 1
     const val UI_MODE: Int = TOUCH + 1
     const val SMOOTH: Int = UI_MODE + 1

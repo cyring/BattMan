@@ -85,6 +85,8 @@ object IG {
     const val HDR_OFF = "_HDR_OFF_"
     const val NIGHT_LT_ON = "_NIGHT_LT_ON_"
     const val NIGHT_LT_OFF = "_NIGHT_LT_OFF_"
+    const val INVERT_COLORS_ON = "_INVERT_ON_"
+    const val INVERT_COLORS_OFF = "_INVERT_OFF_"
     const val EXTRA_DIM = "_EXTRA_DIM_"
 }
 
@@ -144,6 +146,8 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.HDR_OFF -> Icons.Default.HdrOff
     IG.NIGHT_LT_ON -> Icons.Default.Bedtime
     IG.NIGHT_LT_OFF -> Icons.Default.Nightlight
+    IG.INVERT_COLORS_ON -> Icons.Default.InvertColors
+    IG.INVERT_COLORS_OFF -> Icons.Default.InvertColorsOff
     IG.EXTRA_DIM -> Icons.Default.DarkMode
     else -> Icons.Default.Info
 }
@@ -183,6 +187,8 @@ val defaultInlineGlyphIds = listOf(
     IG.HDR_OFF,
     IG.NIGHT_LT_ON,
     IG.NIGHT_LT_OFF,
+    IG.INVERT_COLORS_ON,
+    IG.INVERT_COLORS_OFF,
     IG.EXTRA_DIM
 )
 
