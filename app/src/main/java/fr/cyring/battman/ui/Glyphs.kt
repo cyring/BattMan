@@ -88,6 +88,7 @@ object IG {
     const val INVERT_COLORS_ON = "_INVERT_ON_"
     const val INVERT_COLORS_OFF = "_INVERT_OFF_"
     const val EXTRA_DIM = "_EXTRA_DIM_"
+    const val SCREEN_SAVER = "_SCREEN_SAVER_"
 }
 
 fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
@@ -149,6 +150,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.INVERT_COLORS_ON -> Icons.Default.InvertColors
     IG.INVERT_COLORS_OFF -> Icons.Default.InvertColorsOff
     IG.EXTRA_DIM -> Icons.Default.DarkMode
+    IG.SCREEN_SAVER -> Icons.Default.BrightnessMedium
     else -> Icons.Default.Info
 }
 
@@ -189,7 +191,8 @@ val defaultInlineGlyphIds = listOf(
     IG.NIGHT_LT_OFF,
     IG.INVERT_COLORS_ON,
     IG.INVERT_COLORS_OFF,
-    IG.EXTRA_DIM
+    IG.EXTRA_DIM,
+    IG.SCREEN_SAVER
 )
 
 data class InlineLabel(

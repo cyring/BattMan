@@ -405,7 +405,11 @@ object Display {
 
     fun buildScreenSaver(ctx: Context, display: DisplayInfo): AnnotatedString =
         when (display.screenSaver) {
-            true -> AnnotatedString(ctx.getString(R.string.activated))
+            true -> buildAnnotatedString {
+                appendInlineIcon(IG.SCREEN_SAVER, ctx.getString(R.string._screen_saver_))
+                append(' ')
+                append(ctx.getString(R.string.activated))
+            }
             false -> AnnotatedString(ctx.getString(R.string.deactivated))
             null -> buildAnnotatedString {
                 append(ctx.getString(R.string.restricted))
