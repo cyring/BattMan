@@ -65,7 +65,7 @@ data class DisplayInfo(
     val resolution: ResolutionMetrics,
     val density: DensityMetrics,
     val screenTimeoutMs: Long,
-    val screenSaverEnabled: Boolean?,
+    val screenSaver: Boolean?,
     val stayAwake: Int,
     val ui: UiMode,
     val hdr: HdrCap
@@ -184,7 +184,7 @@ object Display {
             -1L
         }
 
-        val screenSaverEnabled = Resolver.safeSecureInt(resolver, "screensaver_enabled")?.let { it != 0 }
+        val screenSaver = Resolver.safeSecureInt(resolver, "screensaver_enabled")?.let { it != 0 }
 
         val stayAwake = try {
             Settings.Global.getInt(ctx.contentResolver, Settings.Global.STAY_ON_WHILE_PLUGGED_IN)
@@ -281,7 +281,7 @@ object Display {
                 scaling = displayMetrics.density
             ),
             screenTimeoutMs = screenTimeoutMs,
-            screenSaverEnabled = screenSaverEnabled,
+            screenSaver = screenSaver,
             stayAwake = stayAwake,
             ui = DisplayInfo.UiMode(
                 mode = uiModeType
@@ -320,39 +320,52 @@ object Display {
     }
 
     fun buildNightLight(ctx: Context, display: DisplayInfo): AnnotatedString =
-        buildAnnotatedString {
-            if (display.nightState == true) {
+        when (display.nightState) {
+            true -> buildAnnotatedString {
                 appendInlineIcon(IG.NIGHT_LT_ON, ctx.getString(R.string._night_light_on))
                 append(' ')
                 append(ctx.getString(R.string.activated))
-            } else {
+            }
+            false -> buildAnnotatedString {
                 appendInlineIcon(IG.NIGHT_LT_OFF, ctx.getString(R.string._night_light_off))
                 append(' ')
                 append(ctx.getString(R.string.deactivated))
             }
+            null -> buildAnnotatedString {
+                append(ctx.getString(R.string.restricted))
+                appendInlineIcon(IG.ROOT, ctx.getString(R.string._root_))
+            }
         }
 
     fun buildInversion(ctx: Context, display: DisplayInfo): AnnotatedString =
-        buildAnnotatedString{
-            if (display.inversion == true) {
+        when (display.inversion) {
+            true -> buildAnnotatedString {
                 appendInlineIcon(IG.INVERT_COLORS_ON, ctx.getString(R.string._night_light_on))
                 append(' ')
                 append(ctx.getString(R.string.activated))
-            } else {
+            }
+            false -> buildAnnotatedString {
                 appendInlineIcon(IG.INVERT_COLORS_OFF, ctx.getString(R.string._night_light_off))
                 append(' ')
                 append(ctx.getString(R.string.deactivated))
             }
+            null -> buildAnnotatedString {
+                append(ctx.getString(R.string.restricted))
+                appendInlineIcon(IG.ROOT, ctx.getString(R.string._root_))
+            }
         }
 
     fun buildExtraDIM(ctx: Context, display: DisplayInfo): AnnotatedString =
-        buildAnnotatedString {
-            if (display.extraDim == true) {
+        when (display.extraDim) {
+            true -> buildAnnotatedString {
                 appendInlineIcon(IG.EXTRA_DIM, ctx.getString(R.string._night_light_on))
                 append(' ')
                 append(ctx.getString(R.string.activated))
-            } else {
-                append(ctx.getString(R.string.deactivated))
+            }
+            false -> AnnotatedString(ctx.getString(R.string.deactivated))
+            null -> buildAnnotatedString {
+                append(ctx.getString(R.string.restricted))
+                appendInlineIcon(IG.ROOT, ctx.getString(R.string._root_))
             }
         }
 
@@ -390,8 +403,15 @@ object Display {
         }
     })
 
-    fun buildScreenSaver(ctx: Context, display: DisplayInfo) =
-        AnnotatedString(ctx.getString(if (display.screenSaverEnabled == true) R.string.activated else R.string.deactivated))
+    fun buildScreenSaver(ctx: Context, display: DisplayInfo): AnnotatedString =
+        when (display.screenSaver) {
+            true -> AnnotatedString(ctx.getString(R.string.activated))
+            false -> AnnotatedString(ctx.getString(R.string.deactivated))
+            null -> buildAnnotatedString {
+                append(ctx.getString(R.string.restricted))
+                appendInlineIcon(IG.ROOT, ctx.getString(R.string._root_))
+            }
+        }
 
     fun buildLastScreenOffDuration(ctx: Context, ms: Long): AnnotatedString = if (ms == -1L) {
         buildAnnotatedString {
