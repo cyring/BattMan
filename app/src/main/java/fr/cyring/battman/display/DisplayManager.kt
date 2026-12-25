@@ -303,7 +303,15 @@ object Display {
     )
 
     fun buildAdaptiveMode(ctx: Context, display: DisplayInfo): AnnotatedString =
-        AnnotatedString(ctx.getString(if (display.adaptive) R.string.yes else R.string.no))
+        if (display.adaptive) {
+            buildAnnotatedString {
+                appendInlineIcon(IG.BRIGHTNESS_AUTO, ctx.getString(R.string._display_))
+                append(' ')
+                append(ctx.getString(R.string.yes))
+            }
+        } else {
+            AnnotatedString(ctx.getString(R.string.no))
+        }
 
     fun buildDarkTheme(ctx: Context, display: DisplayInfo) = buildAnnotatedString {
         val themeMode = Preferences.getInt(ctx, "themeMode", C.THEME_SYSTEM)
