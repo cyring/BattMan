@@ -194,11 +194,16 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
         else -> R.string.undefined
     }))
 
-    fun buildLowBattery(ctx: Context, intent: Intent) = AnnotatedString(ctx.getString(if (intent.getBooleanExtra(BatteryManager.EXTRA_BATTERY_LOW, false) == true) {
-        R.string.yes
-    } else {
-        R.string.no
-    }))
+    fun buildLowBattery(ctx: Context, intent: Intent): AnnotatedString =
+        if (intent.getBooleanExtra(BatteryManager.EXTRA_BATTERY_LOW, false) == true) {
+            buildAnnotatedString {
+                appendInlineIcon(IG.BATTERY_LOW, ctx.getString(R.string._battery_low_))
+                append(' ')
+                append(ctx.getString(R.string.yes))
+            }
+        } else {
+            AnnotatedString(ctx.getString(R.string.no))
+        }
 
     fun buildBatteryPlug(ctx: Context, intent: Intent) = AnnotatedString(ctx.getString(when (intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)) {
         0 -> R.string.on_battery
