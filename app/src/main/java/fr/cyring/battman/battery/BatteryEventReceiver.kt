@@ -35,15 +35,31 @@ fun showNotification(context: Context, percentLevel: Int, notify: NOTIFICATION) 
             }
         )
         val icon = makeBatteryIcon(context, percentLevel)
+        val clamped = percentLevel.coerceIn(0, 100)
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context, notify.id, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
         val builder = Notification.Builder(context, notify.channel)
 
-        val notification = builder
+        builder
             .setSmallIcon(icon)
             .setContentTitle("${percentLevel}%")
+            .setContentIntent(pendingIntent)
             .setGroup(notify.channel)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .build()
+
+        if (android.os.Build.VERSION.SDK_INT >= 36) {
+            val progressStyle = Notification.ProgressStyle()
+                .setProgress(clamped)
+            builder.setStyle(progressStyle)
+        } else {
+            builder.setProgress(100, clamped, false)
+        }
+        val notification = builder.build()
 
         return notification
     }
@@ -55,7 +71,7 @@ fun showNotification(context: Context, percentLevel: Int, notify: NOTIFICATION) 
             }
         )
         val intent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         val pendingIntent = PendingIntent.getActivity(
             context, 0, intent, PendingIntent.FLAG_IMMUTABLE
