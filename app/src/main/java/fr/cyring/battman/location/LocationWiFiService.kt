@@ -1,4 +1,4 @@
-package fr.cyring.battman.network
+package fr.cyring.battman.location
 
 import android.content.Context
 import android.net.wifi.WifiManager
@@ -8,13 +8,14 @@ data object WiFiStatus {
     var isScanAlways: Boolean = false
 }
 
-class WiFiMonitor(context: Context) {
+class WiFiService(context: Context) {
     val status: WiFiStatus = WiFiStatus
 
     init {
         @Suppress("DEPRECATION")
         try {
-            val wifiManager = context.applicationContext.getSystemService(WifiManager::class.java)
+            val wifiManager = context.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+
             status.isScanAlways = wifiManager?.isScanAlwaysAvailable == true
             status.isReachable = wifiManager != null
         } catch (_: Exception) {
