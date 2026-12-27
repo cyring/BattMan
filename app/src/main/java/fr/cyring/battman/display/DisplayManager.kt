@@ -366,27 +366,36 @@ object Display {
     fun buildExtraDIM(ctx: Context, display: DisplayInfo): AnnotatedString =
         when (display.extraDim) {
             true -> buildAnnotatedString {
-                appendInlineIcon(IG.EXTRA_DIM, ctx.getString(R.string._night_light_on))
+                appendInlineIcon(IG.EXTRA_DIM_ON, ctx.getString(R.string._night_light_on))
                 append(' ')
                 append(ctx.getString(R.string.activated))
             }
-            false -> AnnotatedString(ctx.getString(R.string.deactivated))
+            false -> buildAnnotatedString {
+                appendInlineIcon(IG.EXTRA_DIM_OFF, ctx.getString(R.string._night_light_off))
+                append(' ')
+                append(ctx.getString(R.string.deactivated))
+            }
             null -> buildAnnotatedString {
                 append(ctx.getString(R.string.restricted))
                 appendInlineIcon(IG.ROOT, ctx.getString(R.string._root_))
             }
         }
 
-    fun buildTouchScreen(ctx: Context, display: DisplayInfo) = AnnotatedString(
-        ctx.getString(
-            when (display.touchKind) {
-                Configuration.TOUCHSCREEN_FINGER -> R.string.finger
-                Configuration.TOUCHSCREEN_NOTOUCH -> R.string.notouch
-                Configuration.TOUCHSCREEN_UNDEFINED -> R.string.undefined
-                else -> R.string.unknown
+    fun buildTouchScreen(ctx: Context, display: DisplayInfo): AnnotatedString =
+        when (display.touchKind) {
+            Configuration.TOUCHSCREEN_FINGER -> buildAnnotatedString {
+                appendInlineIcon(IG.TOUCH_FINGER, ctx.getString(R.string._touch_finger_))
+                append(' ')
+                append(ctx.getString(R.string.finger))
             }
-        )
-    )
+            Configuration.TOUCHSCREEN_NOTOUCH -> buildAnnotatedString {
+                appendInlineIcon(IG.DO_NOT_TOUCH, ctx.getString(R.string._do_not_touch_))
+                append(' ')
+                append(ctx.getString(R.string.notouch))
+            }
+            Configuration.TOUCHSCREEN_UNDEFINED -> AnnotatedString(ctx.getString(R.string.undefined))
+            else -> AnnotatedString(ctx.getString(R.string.unknown))
+        }
 
     fun buildSmoothDisplay(ctx: Context, display: DisplayInfo) = AnnotatedString(
         if (display.refreshRate == 0f) ctx.getString(

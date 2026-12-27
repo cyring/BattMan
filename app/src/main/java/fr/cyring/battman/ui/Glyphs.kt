@@ -88,9 +88,13 @@ object IG {
     const val INVERT_COLORS_ON = "_INVERT_ON_"
     const val INVERT_COLORS_OFF = "_INVERT_OFF_"
     const val BRIGHTNESS_AUTO = "_BRIGHTNESS_AUTO_"
-    const val EXTRA_DIM = "_EXTRA_DIM_"
+    const val EXTRA_DIM_ON = "_EXTRA_DIM_ON_"
+    const val EXTRA_DIM_OFF = "_EXTRA_DIM_OFF_"
     const val SCREEN_SAVER = "_SCREEN_SAVER_"
     const val BATTERY_LOW = "_BATTERY_LOW_"
+    const val BATTERY_SAVER = "_BATTERY_SAVER_"
+    const val TOUCH_FINGER = "_TOUCH_FINGER_"
+    const val DO_NOT_TOUCH = "_DO_NOT_TOUCH_"
 }
 
 fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
@@ -152,9 +156,13 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.INVERT_COLORS_ON -> Icons.Default.InvertColors
     IG.INVERT_COLORS_OFF -> Icons.Default.InvertColorsOff
     IG.BRIGHTNESS_AUTO -> Icons.Default.BrightnessAuto
-    IG.EXTRA_DIM -> Icons.Default.DarkMode
+    IG.EXTRA_DIM_ON -> Icons.Default.DarkMode
+    IG.EXTRA_DIM_OFF -> Icons.Default.Nightlight
     IG.SCREEN_SAVER -> Icons.Default.BrightnessMedium
     IG.BATTERY_LOW -> Icons.Default.BatteryAlert
+    IG.BATTERY_SAVER -> Icons.Default.BatterySaver
+    IG.TOUCH_FINGER -> Icons.Default.Smartphone
+    IG.DO_NOT_TOUCH -> Icons.Default.DoNotTouch
     else -> Icons.Default.Info
 }
 
@@ -196,9 +204,13 @@ val defaultInlineGlyphIds = listOf(
     IG.INVERT_COLORS_ON,
     IG.INVERT_COLORS_OFF,
     IG.BRIGHTNESS_AUTO,
-    IG.EXTRA_DIM,
+    IG.EXTRA_DIM_ON,
+    IG.EXTRA_DIM_OFF,
     IG.SCREEN_SAVER,
-    IG.BATTERY_LOW
+    IG.BATTERY_LOW,
+    IG.BATTERY_SAVER,
+    IG.TOUCH_FINGER,
+    IG.DO_NOT_TOUCH
 )
 
 data class InlineLabel(

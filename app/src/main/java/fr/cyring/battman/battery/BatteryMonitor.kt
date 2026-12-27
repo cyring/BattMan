@@ -234,15 +234,20 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
         )
     }
 
-    fun buildBatterySaver(ctx: Context) = AnnotatedString(ctx.getString(if (powerManager != null)
-        if (powerManager.isPowerSaveMode == true) {
-            R.string.activated
+    fun buildBatterySaver(ctx: Context): AnnotatedString =
+        if (powerManager != null) {
+            if (powerManager.isPowerSaveMode == true) {
+                buildAnnotatedString {
+                    appendInlineIcon(IG.BATTERY_SAVER, ctx.getString(R.string._battery_low_))
+                    append(' ')
+                    append(ctx.getString(R.string.activated))
+                }
+            } else {
+                AnnotatedString(ctx.getString(R.string.deactivated))
+            }
         } else {
-            R.string.deactivated
-         } else {
-             R.string.unsupported
-         }
-    ))
+            AnnotatedString(ctx.getString(R.string.unsupported))
+        }
 
     fun property(ctx: Context, manager: BatteryManager, id: Int): String {
         val value = manager.getIntProperty(id)

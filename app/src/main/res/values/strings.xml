@@ -37,6 +37,8 @@
     <string name="_night_light_off" translatable="false">🌓</string>
     <string name="_screen_saver_" translatable="false">🖥</string>
     <string name="_battery_low_" translatable="false">🪫</string>
+    <string name="_touch_finger_" translatable="false">👆</string>
+    <string name="_do_not_touch_" translatable="false">📵</string>
     <string name="boot_splash" translatable="false">BattMan</string>
     <string name="app_name">BattMan</string>
     <string name="application">Application</string>
