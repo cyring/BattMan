@@ -15,6 +15,7 @@
     <string name="charge_counter">Compteur Charge</string>
     <string name="current_now">Courant actuel</string>
     <string name="current_average">Courant moyen</string>
+    <string name="battery_capacity">Capacité</string>
     <string name="battery_plugged">Alimentation</string>
     <string name="battery_saver">Économie batterie</string>
     <string name="time_remaining">Temps de charge</string>

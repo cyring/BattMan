@@ -54,6 +54,7 @@
     <string name="charge_counter">Charge counter</string>
     <string name="current_now">Current now</string>
     <string name="current_average">Current average</string>
+    <string name="battery_capacity">Capacity</string>
     <string name="battery_plugged">Power source</string>
     <string name="battery_saver">Battery saver</string>
     <string name="time_remaining">Time to full</string>

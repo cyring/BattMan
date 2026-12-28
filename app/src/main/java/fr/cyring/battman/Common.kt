@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.ContentResolver
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.content.res.Resources
+import android.content.res.XmlResourceParser
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
@@ -11,7 +13,9 @@ import android.os.LocaleList
 import android.os.Looper
 import android.provider.Settings
 import androidx.annotation.StringRes
+import android.annotation.SuppressLint
 import java.util.Locale
+import org.xmlpull.v1.XmlPullParser
 
 object C {
     const val MILLIS_PER_DAY = 24L * 60L * 60L * 1000L
@@ -65,7 +69,8 @@ object C {
     const val CHARGE: Int = ENERGY + 1
     const val CURRENT: Int = CHARGE + 1
     const val AVG: Int = CURRENT + 1
-    const val PLUG: Int = AVG + 1
+    const val CAPACITY: Int = AVG + 1
+    const val PLUG: Int = CAPACITY + 1
     const val REMAIN: Int = PLUG + 1
     const val FULL: Int = REMAIN + 1
     const val BAT_SAV: Int = FULL + 1
@@ -483,4 +488,53 @@ sealed interface EnumTextOrRes {
         is Raw -> value
         is ResEnum -> context.getString(resource)
     }
+}
+
+@SuppressLint("DiscouragedApi")
+fun readSystemXmlItemText(
+    resName: String,
+    resType: String = "xml",
+    packageName: String = "android",
+    tagName: String = "item",
+    attrName: String = "name",
+    attrValue: String,
+    trim: Boolean = true,
+): String? {
+    val sysRes = Resources.getSystem()
+    val resId = sysRes.getIdentifier(resName, resType, packageName)
+    if (resId != 0) {
+        var parser: XmlResourceParser? = null
+        return try {
+            parser = sysRes.getXml(resId)
+            var event = parser.eventType
+            var matchingTag = false
+
+            while (event != XmlPullParser.END_DOCUMENT) {
+                when (event) {
+                    XmlPullParser.START_TAG -> {
+                        matchingTag = parser.name == tagName &&
+                                parser.getAttributeValue(null, attrName) == attrValue
+                    }
+
+                    XmlPullParser.TEXT -> {
+                        if (matchingTag) {
+                            val raw = parser.text ?: return null
+                            return if (trim) raw.trim() else raw
+                        }
+                    }
+
+                    XmlPullParser.END_TAG -> {
+                        if (parser.name == tagName) matchingTag = false
+                    }
+                }
+                event = parser.next()
+            }
+            null
+        } catch (_: Exception) {
+            null
+        } finally {
+            parser?.close()
+        }
+    } else
+        return null
 }

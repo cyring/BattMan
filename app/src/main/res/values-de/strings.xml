@@ -15,6 +15,7 @@
     <string name="charge_counter">Ladungs-Zähler</string>
     <string name="current_now">Aktueller Strom</string>
     <string name="current_average">Durchschnittsstrom</string>
+    <string name="battery_capacity">Kapazität</string>
     <string name="battery_plugged">Stromquelle</string>
     <string name="battery_saver">Energiesparmodus</string>
     <string name="time_remaining">Ladedauer</string>

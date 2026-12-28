@@ -16,12 +16,13 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.core.text.util.LocalePreferences
 import fr.cyring.battman.C
 import fr.cyring.battman.Controller
-import fr.cyring.battman.R
 import fr.cyring.battman.Preferences
+import fr.cyring.battman.R
 import fr.cyring.battman.battery.BatteryEventReceiver.Companion.cancelNotification
-import fr.cyring.battman.waitingStyle
+import fr.cyring.battman.readSystemXmlItemText
 import fr.cyring.battman.ui.appendInlineIcon
 import fr.cyring.battman.ui.IG
+import fr.cyring.battman.waitingStyle
 import java.util.Date
 import java.util.TimeZone
 import kotlin.Int
@@ -98,6 +99,14 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
             batteryTrendMask = trendBits or chargeBits or stateBits
             return batteryTrendMask
         }
+
+        fun readFrameworkBatteryCapacity(): String? =
+            readSystemXmlItemText(
+                resName = "power_profile",
+                attrValue = "battery.capacity",
+            )?.takeIf { it.isNotBlank() }
+
+        var batteryCapacity: String? = null
     }
 
     init {
@@ -107,6 +116,8 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
         BatteryEventReceiver.maxAlerts = maxAlerts
 
         batteryStatusBar = Preferences.getBoolean(context, "batteryStatusBar", false)
+
+        batteryCapacity = readFrameworkBatteryCapacity()
     }
 
     fun updateBatteryAlertThreshold(context: Context, value: Int) {
@@ -323,6 +334,13 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
     fun buildCurrentNow(ctx: Context, manager: BatteryManager) = AnnotatedString(property(ctx, manager, BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) + " µA")
 
     fun buildCurrentAverage(ctx: Context, manager: BatteryManager) = AnnotatedString(property(ctx, manager, BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE) + " µA")
+
+    fun buildBatteryCapacity(ctx: Context): AnnotatedString {
+        return AnnotatedString(
+            if (batteryCapacity.isNullOrEmpty() == false) "$batteryCapacity mAh"
+            else ctx.getString(R.string.undefined)
+        )
+    }
 
     fun buildRemaining(ctx: Context, ms: Long): Pair<AnnotatedString, AnnotatedString> {
         if (ms <= 0L) {
