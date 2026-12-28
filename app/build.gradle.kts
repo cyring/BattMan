@@ -27,8 +27,8 @@ android {
         applicationId = "fr.cyring.battman"
         minSdk = 26
         targetSdk = 37
-        versionCode = 52
-        versionName = "0.52"
+        versionCode = 53
+        versionName = "0.53"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // BEGIN(Firebase:Crashlytics)

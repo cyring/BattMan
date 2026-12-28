@@ -69,8 +69,9 @@ object C {
     const val CHARGE: Int = ENERGY + 1
     const val CURRENT: Int = CHARGE + 1
     const val AVG: Int = CURRENT + 1
-    const val CAPACITY: Int = AVG + 1
-    const val PLUG: Int = CAPACITY + 1
+    const val FACTORY: Int = AVG + 1
+    const val EST_CAP: Int = FACTORY + 1
+    const val PLUG: Int = EST_CAP + 1
     const val REMAIN: Int = PLUG + 1
     const val FULL: Int = REMAIN + 1
     const val BAT_SAV: Int = FULL + 1

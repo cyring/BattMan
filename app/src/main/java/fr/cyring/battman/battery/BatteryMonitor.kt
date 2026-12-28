@@ -106,7 +106,15 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
                 attrValue = "battery.capacity",
             )?.takeIf { it.isNotBlank() }
 
-        var batteryCapacity: String? = null
+        object Capacity {
+            var factory: String? = null
+                set(value) {
+                    field = value
+                    milliamp = value?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+                }
+            var milliamp: Int = 0
+                private set
+        }
     }
 
     init {
@@ -117,7 +125,7 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
 
         batteryStatusBar = Preferences.getBoolean(context, "batteryStatusBar", false)
 
-        batteryCapacity = readFrameworkBatteryCapacity()
+        Capacity.factory = readFrameworkBatteryCapacity()
     }
 
     fun updateBatteryAlertThreshold(context: Context, value: Int) {
@@ -335,10 +343,26 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
 
     fun buildCurrentAverage(ctx: Context, manager: BatteryManager) = AnnotatedString(property(ctx, manager, BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE) + " µA")
 
-    fun buildBatteryCapacity(ctx: Context): AnnotatedString {
+    fun buildFactoryCapacity(ctx: Context): AnnotatedString {
         return AnnotatedString(
-            if (batteryCapacity.isNullOrEmpty() == false) "$batteryCapacity mAh"
+            if (Capacity.factory.isNullOrEmpty() == false) "${Capacity.factory} mAh"
             else ctx.getString(R.string.undefined)
+        )
+    }
+
+    fun buildEstimatedCapacity(ctx: Context, manager: BatteryManager): AnnotatedString {
+        val ctr = manager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+        return AnnotatedString(
+            if (batteryPercent > 0 && ctr > 0L) {
+                val div = 10L * batteryPercent
+                val est = (ctr + (div shr 1)) / div
+                if (Capacity.milliamp > 0) {
+                    val soh = ((100L * est) + (Capacity.milliamp shr 1)) / Capacity.milliamp
+                    "$est mAh ($soh%)"
+                } else {
+                    "$est mAh"
+                }
+            } else ctx.getString(R.string.undefined)
         )
     }
 

@@ -15,7 +15,8 @@
     <string name="charge_counter">Medidor de carga</string>
     <string name="current_now">Consumo ahora</string>
     <string name="current_average">Consumo promedio</string>
-    <string name="battery_capacity">Capacidad</string>
+    <string name="factory_capacity">Capacidad fábrica</string>
+    <string name="estimation">Estimación</string>
     <string name="battery_plugged">Fuente alimentación</string>
     <string name="battery_saver">Ahorro de batería</string>
     <string name="time_remaining">Tiempo para completar</string>

@@ -144,7 +144,8 @@ object Diagnostics {
         deepRow[C.CHARGE].value = batteryMonitor.buildChargeCounter(context, batteryManager)
         deepRow[C.CURRENT].value = batteryMonitor.buildCurrentNow(context, batteryManager)
         deepRow[C.AVG].value = batteryMonitor.buildCurrentAverage(context, batteryManager)
-        deepRow[C.CAPACITY].value = batteryMonitor.buildBatteryCapacity(context)
+        deepRow[C.FACTORY].value = batteryMonitor.buildFactoryCapacity(context)
+        deepRow[C.EST_CAP].value = batteryMonitor.buildEstimatedCapacity(context, batteryManager)
         deepRow[C.PLUG].value = batteryMonitor.buildBatteryPlug(context, intent)
         deepRow[C.REMAIN].value = timeRemaining
         deepRow[C.FULL].value = fullyChargedAt
@@ -306,7 +307,8 @@ object Diagnostics {
             /* CHARGE   */  row(R.string.charge_counter, batteryMonitor.buildChargeCounter(context, batteryManager)),
             /* CURRENT  */  row(R.string.current_now, batteryMonitor.buildCurrentNow(context, batteryManager)),
             /* AVG      */  row(R.string.current_average, batteryMonitor.buildCurrentAverage(context, batteryManager)),
-            /* CAPACITY */  row(R.string.battery_capacity, batteryMonitor.buildBatteryCapacity(context)),
+            /* FACTORY  */  row(R.string.factory_capacity, batteryMonitor.buildFactoryCapacity(context)),
+            /* EST_CAP  */  row(R.string.estimation, batteryMonitor.buildEstimatedCapacity(context, batteryManager)),
             /* PLUG     */  row(R.string.battery_plugged, batteryMonitor.buildBatteryPlug(context, intent)),
             /* REMAIN   */  row(R.string.time_remaining, timeRemaining),
             /* FULL     */  row(R.string.fully_charged, fullyChargedAt),
@@ -385,7 +387,8 @@ object Diagnostics {
             deepRow[C.CHARGE],
             deepRow[C.CURRENT],
             deepRow[C.AVG],
-            deepRow[C.CAPACITY],
+            deepRow[C.FACTORY],
+            deepRow[C.EST_CAP],
 
             ReportRow(IG.ELECTRIC_PLUG, AnnotatedString(""), "", R.string._electric_plug_),
 
