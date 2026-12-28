@@ -113,7 +113,6 @@ class LocationMonitor(private val context: Context) {
             var space: Char
 
             appendInlineIcon(IG.GPS, context.getString(R.string._gps_))
-            append(' ')
 
             if (currentMask and LocationProviderMask.GPS == LocationProviderMask.GPS) { append("[GPS]"); space = Char(0) }
             else { withStyle(M.labelOff) { append("GPS") }; space = ' ' }

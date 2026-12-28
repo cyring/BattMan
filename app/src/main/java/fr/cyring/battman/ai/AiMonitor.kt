@@ -140,6 +140,7 @@ class AiMonitor(context: Context) {
     }
 
     private suspend fun probeVLM(): AiCapabilityStatus {
+        @Suppress("DEPRECATION")
         val options = ImageDescriberOptions.builder(appContext).build()
         var client: ImageDescriber? = null
 
