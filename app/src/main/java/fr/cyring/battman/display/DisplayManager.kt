@@ -68,7 +68,8 @@ data class DisplayInfo(
     val screenSaver: Boolean?,
     val stayAwake: Int,
     val ui: UiMode,
-    val hdr: HdrCap
+    val hdr: HdrCap,
+    val arr: Int
 ) {
     data class ResolutionMetrics(
         val currentWidth: Int = 0,
@@ -139,15 +140,25 @@ private const val HLG_PLUS: Int = HDR10_PLUS + 1
 private const val HDR_AUTO: Int = HLG_PLUS + 1
 private const val HDR_INVALID: Int = HDR_AUTO + 1
 
-private val hdrLogo: Array<Pair<String, String>> = arrayOf(
-    /* HDR_SDR      */  Pair(IG.SDR,        "SDR"),
-    /* DOLBY_VISION */  Pair(IG.HDR,        "Dolby Vision"),
-    /* HDR10        */  Pair(IG.HDR,        "HDR10"),
-    /* HLG          */  Pair(IG.HDR,        "HLG"),
-    /* HDR10_PLUS   */  Pair(IG.HDR_PLUS,   "HDR10+"),
-    /* HLG_PLUS     */  Pair(IG.HDR_PLUS,   "HLG+"),
-    /* HDR_AUTO     */  Pair(IG.HDR_AUTO,   "Auto"),
-    /* HDR_INVALID  */  Pair(IG.HDR_OFF,    "?")
+private val hdrLogo: Array<Triple<String, Int, String>> = arrayOf(
+    /* HDR_SDR      */  Triple(IG.SDR,      R.string._hdr_, "SDR"),
+    /* DOLBY_VISION */  Triple(IG.HDR,      R.string._hdr_, "Dolby Vision"),
+    /* HDR10        */  Triple(IG.HDR,      R.string._hdr_, "HDR10"),
+    /* HLG          */  Triple(IG.HDR,      R.string._hdr_, "HLG"),
+    /* HDR10_PLUS   */  Triple(IG.HDR_PLUS, R.string._hdr_, "HDR10+"),
+    /* HLG_PLUS     */  Triple(IG.HDR_PLUS, R.string._hdr_, "HLG+"),
+    /* HDR_AUTO     */  Triple(IG.HDR_AUTO, R.string._hdr_, "Auto"),
+    /* HDR_INVALID  */  Triple(IG.HDR_OFF,  R.string._hdr_, "?")
+)
+
+private const val ARR_NO: Int = 0
+private const val ARR_YES: Int = ARR_NO + 1
+private const val ARR_NA: Int = ARR_YES + 1
+
+private val arrLogo: Array<Triple<String, Int, Int>> = arrayOf(
+    /* ARR_NO   */  Triple(IG.ARR, R.string._arr_, R.string.no),
+    /* ARR_YES  */  Triple(IG.ARR, R.string._arr_, R.string.yes),
+    /* ARR_NA   */  Triple(IG.WARN, R.string._warn_, R.string.unavailable)
 )
 
 object Display {
@@ -262,6 +273,15 @@ object Display {
             else -> if (defaultDisplay != null  && defaultDisplay.isHdr == true) HDR_AUTO else HDR_SDR
         }
 
+        val arr: Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && defaultDisplay != null) {
+            if (defaultDisplay.hasArrSupport())
+                ARR_YES
+            else
+                ARR_NO
+        } else {
+            ARR_NA
+        }
+
         return DisplayInfo(
             brightness = brightness,
             adaptive = adaptive,
@@ -288,7 +308,8 @@ object Display {
             ),
             hdr = DisplayInfo.HdrCap(
                 type = hdrType
-            )
+            ),
+            arr = arr
         )
     }
 
@@ -511,9 +532,15 @@ object Display {
         ctx.getString(uiResource[display.ui.mode])
     )
 
-    fun buildHDR(display: DisplayInfo) = buildAnnotatedString {
-        appendInlineIcon(hdrLogo[display.hdr.type].first)
+    fun buildHDR(ctx: Context, display: DisplayInfo) = buildAnnotatedString {
+        appendInlineIcon(hdrLogo[display.hdr.type].first, ctx.getString(hdrLogo[display.hdr.type].second))
         append(' ')
-        append(hdrLogo[display.hdr.type].second)
+        append(hdrLogo[display.hdr.type].third)
+    }
+
+    fun buildArr(ctx: Context, display: DisplayInfo) = buildAnnotatedString {
+        appendInlineIcon(arrLogo[display.arr].first, ctx.getString(arrLogo[display.arr].second))
+        append(' ')
+        append(ctx.getString(arrLogo[display.arr].third))
     }
 }

@@ -17,6 +17,7 @@
     <string name="_unfold_" translatable="false">↘️</string>
     <string name="_calc_" translatable="false">\u2328</string>
     <string name="_info_" translatable="false">❔</string>
+    <string name="_warn_" translatable="false">❕</string>
     <string name="_wait_" translatable="false">⏲</string>
     <string name="_root_" translatable="false">💣</string>
     <string name="_gear_" translatable="false">\u2699\uFE0F</string>
@@ -33,6 +34,8 @@
     <string name="_rng_normal_" translatable="false">🔔</string>
     <string name="_rng_vibrate_" translatable="false">💤</string>
     <string name="_rng_silent_" translatable="false">🔕</string>
+    <string name="_hdr_" translatable="false">🟦</string>
+    <string name="_arr_" translatable="false">🟦</string>
     <string name="_night_light_on" translatable="false">🌗</string>
     <string name="_night_light_off" translatable="false">🌓</string>
     <string name="_screen_saver_" translatable="false">🖥</string>
@@ -118,6 +121,7 @@
     <string name="resolution">Resolution</string>
     <string name="density">Density</string>
     <string name="hdr" translatable="false">HDR</string>
+    <string name="arr" translatable="false">ARR</string>
     <string name="reference_dpi">Reference %d dpi</string>
     <string name="screen_timeout">Screen timeout</string>
     <string name="screen_saver">Screen Saver</string>

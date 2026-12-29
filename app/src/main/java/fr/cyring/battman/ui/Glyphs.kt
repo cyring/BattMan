@@ -60,6 +60,7 @@ object IG {
     const val UNFOLD = "_UNFOLD_"
     const val CALC = "_CALC_"
     const val INFO = "_INFO_"
+    const val WARN = "_WARN_"
     const val WAIT = "_WAIT_"
     const val ROOT = "_ROOT_"
     const val GEAR = "_GEAR_"
@@ -83,6 +84,7 @@ object IG {
     const val HDR_PLUS = "_HDR_PLUS_"
     const val HDR_AUTO = "_HDR_AUTO_"
     const val HDR_OFF = "_HDR_OFF_"
+    const val ARR = "_ARR_"
     const val NIGHT_LT_ON = "_NIGHT_LT_ON_"
     const val NIGHT_LT_OFF = "_NIGHT_LT_OFF_"
     const val INVERT_COLORS_ON = "_INVERT_ON_"
@@ -128,6 +130,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.ARROW_UP -> Icons.Default.ArrowUpward
     IG.CALC -> Icons.Default.Calculate
     IG.INFO -> Icons.Default.Info
+    IG.WARN -> Icons.Default.WarningAmber
     IG.WAIT -> Icons.Default.Timelapse
     IG.ROOT -> Icons.Default.Adb
     IG.GEAR -> Icons.Default.Settings
@@ -151,6 +154,7 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.HDR_PLUS -> Icons.Default.HdrPlus
     IG.HDR_AUTO -> Icons.Default.HdrAuto
     IG.HDR_OFF -> Icons.Default.HdrOff
+    IG.ARR -> Icons.Default.SettingsInputHdmi
     IG.NIGHT_LT_ON -> Icons.Default.Bedtime
     IG.NIGHT_LT_OFF -> Icons.Default.Nightlight
     IG.INVERT_COLORS_ON -> Icons.Default.InvertColors
@@ -180,6 +184,7 @@ val defaultInlineGlyphIds = listOf(
     IG.DND_ALARMS,
     IG.CALC,
     IG.INFO,
+    IG.WARN,
     IG.WAIT,
     IG.ROOT,
     IG.TORCH,
@@ -199,6 +204,7 @@ val defaultInlineGlyphIds = listOf(
     IG.HDR_PLUS,
     IG.HDR_AUTO,
     IG.HDR_OFF,
+    IG.ARR,
     IG.NIGHT_LT_ON,
     IG.NIGHT_LT_OFF,
     IG.INVERT_COLORS_ON,
