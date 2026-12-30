@@ -45,7 +45,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import fr.cyring.battman.BuildConfig
+import fr.cyring.battman.AppConfig
 import fr.cyring.battman.C
 import fr.cyring.battman.CentralColor
 import fr.cyring.battman.CentralFont
@@ -173,7 +173,7 @@ fun NavigationDrawer(
     onPushDialog: (BasicDialog) -> Unit,
     content: @Composable () -> Unit
 ) {
-    val isDebuggable = BuildConfig.DEBUG
+    val isDebuggable = AppConfig.DEBUG
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val centralColor: CentralColor = centralColor()
@@ -677,7 +677,7 @@ fun NavigationDrawer(
                                             .padding(horizontal = 16.dp, vertical = 8.dp)
                                     ) {
                                         Text(
-                                            text = stringResource(R.string.copyright, BuildConfig.VERSION_NAME, 2026),
+                                            text = stringResource(R.string.copyright, AppConfig.VERSION_NAME, 2026),
                                             style = fontConfig.drawerStyle.footer,
                                             color = centralColor.ui.label
                                         )
@@ -730,7 +730,7 @@ fun NavigationDrawer(
                                                 )
                                             }
                                             // BEGIN(Firebase:Crashlytics)
-                                            if (isDebuggable && BuildConfig.ENABLE_FIREBASE) {
+                                            if (isDebuggable && AppConfig.ENABLE_FIREBASE) {
                                                 IconButton(
                                                     onClick = {
                                                         onPushDialog(

@@ -379,6 +379,26 @@ object Preferences {
     }
 }
 
+object AppConfig {
+    val DEBUG: Boolean by lazy {
+        runCatching {
+            Class.forName("fr.cyring.battman.BuildConfig").getField("DEBUG").getBoolean(null)
+        }.getOrDefault(false)
+    }
+
+    val VERSION_NAME: String by lazy {
+        runCatching {
+            Class.forName("fr.cyring.battman.BuildConfig").getField("VERSION_NAME").get(null) as String
+        }.getOrDefault("")
+    }
+
+    val ENABLE_FIREBASE: Boolean by lazy {
+        runCatching {
+            Class.forName("fr.cyring.battman.BuildConfig").getField("ENABLE_FIREBASE").getBoolean(null)
+        }.getOrDefault(false)
+    }
+}
+
 object RuleStore {
     private const val PREFS_NAME = "BattMan.Rules"
     private val cache = mutableMapOf<String, String>()
