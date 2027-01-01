@@ -77,6 +77,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.view.WindowInsetsControllerCompat
 import fr.cyring.battman.CentralColor.AlertBattery
@@ -100,6 +101,9 @@ import kotlin.time.Duration.Companion.milliseconds
 
 const val REPORT_LEFT: Int = 0
 const val REPORT_RIGHT: Int = 1
+
+const val LEFT_WEIGHT: Float = 1.5f
+const val RIGHT_WEIGHT: Float = 1.0f
 
 object M {
     val waitingStyle: SpanStyle = SpanStyle(
@@ -196,7 +200,8 @@ data class CentralFont (
     val captionStyle: TextStyle,
     val dialogStyle: DialogStyle,
     val splashStyle: TextStyle,
-    var lineHeight: Dp = 16.dp
+    var lineHeight: Dp = 16.dp,
+    val columnWidth: IntArray
 ) {
     data class AppStyle(
         val title: TextStyle,
@@ -214,9 +219,25 @@ data class CentralFont (
 }
 
 @Composable
-fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
+fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM, cfg: Configuration): CentralFont {
     val typography = MaterialTheme.typography
     val density = LocalDensity.current
+    val textMeasurer = rememberTextMeasurer()
+
+    fun computeWidth(reportStyle: TextStyle, cfg: Configuration): Pair<Int, Int> {
+        val paragraph = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"
+        val colPadding = 16.dp + 16.dp
+        val leftWeight = LEFT_WEIGHT / (LEFT_WEIGHT + RIGHT_WEIGHT)
+        val rightWeight = RIGHT_WEIGHT / (LEFT_WEIGHT + RIGHT_WEIGHT)
+        val availableWidthPx = with(density) { (cfg.screenWidthDp.dp - colPadding).coerceAtLeast(0.dp).toPx() }
+        val measuredWidth = textMeasurer.measure(paragraph, style = reportStyle).size.width.toFloat()
+        val charWidthPx = (measuredWidth / paragraph.length.toFloat()).coerceAtLeast(1f)
+
+        return Pair(
+            ((availableWidthPx * leftWeight) / charWidthPx).toInt(),
+            ((availableWidthPx * rightWeight) / charWidthPx).toInt()
+        )
+    }
 
     return remember(fontSizeMode, typography, density) {
 
@@ -293,6 +314,8 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
             (reportStyle.fontSize.value * 0.60f).sp  /* REPORT_RIGHT */
         )
 
+        val computedWidth = computeWidth(reportStyle, cfg)
+
         CentralFont(
             appStyle = CentralFont.AppStyle(
                 title = typography.headlineMedium,
@@ -319,7 +342,8 @@ fun centralFont(fontSizeMode: Int = C.FONT_SIZE_SYSTEM): CentralFont {
             splashStyle = typography.headlineLarge,
             lineHeight = with(density) {
                 typography.labelSmall.lineHeight.toDp()
-            }
+            },
+            columnWidth = intArrayOf(computedWidth.first, computedWidth.second)
         )
     }
 }
@@ -439,7 +463,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
-                        .padding(16.dp, 0.dp)
+                        .padding(horizontal = 16.dp)
                 ) {
                     BatteryHeader(
                         this@MainActivity,
@@ -637,7 +661,9 @@ class MainActivity : ComponentActivity() {
 
             BattManTheme(darkTheme = darkTheme) {
                 val centralColor = centralColor()
-                val fontConfig: CentralFont = centralFont(controller.fontSizeMode)
+                val fontConfig: CentralFont = centralFont(controller.fontSizeMode, resources.configuration)
+
+                controller.fontConfig = fontConfig
 
                 dialogStack.forEach { dialog ->
                     dialog.Render(
@@ -743,7 +769,7 @@ private fun DiagnosticsReport(
                                 Text(
                                     text = collapsibleLabel.text,
                                     inlineContent = collapsibleLabel.inlineContent,
-                                    modifier = Modifier.weight(1.5f),
+                                    modifier = Modifier.weight(LEFT_WEIGHT),
                                     maxLines = 1,
                                     softWrap = false,
                                     lineHeight = 1.75.em,
@@ -757,7 +783,7 @@ private fun DiagnosticsReport(
                                 Text(
                                     text = row.value,
                                     inlineContent = rememberInlineGlyphContent(),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(RIGHT_WEIGHT),
                                     textAlign = TextAlign.Start,
                                     maxLines = 1,
                                     softWrap = false,

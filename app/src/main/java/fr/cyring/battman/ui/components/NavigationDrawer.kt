@@ -177,7 +177,7 @@ fun NavigationDrawer(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val centralColor: CentralColor = centralColor()
-    val fontConfig: CentralFont = centralFont(controller.fontSizeMode)
+    val fontConfig: CentralFont = centralFont(controller.fontSizeMode, mainActivity.resources.configuration)
     val refreshTime = controller.refreshTime
     val autoRefresh = controller.autoRefresh
     val themeMode = controller.themeMode

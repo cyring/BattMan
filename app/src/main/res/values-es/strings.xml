@@ -21,6 +21,7 @@
     <string name="battery_saver">Ahorro de batería</string>
     <string name="time_remaining">Tiempo para completar</string>
     <string name="fully_charged">Completa</string>
+    <string name="thermal_headroom">Margen térmico</string>
     <string name="thermal_status">Estado térmico</string>
     <string name="battery_present">Batería presente</string>
     <string name="battery_low">Batería baja</string>

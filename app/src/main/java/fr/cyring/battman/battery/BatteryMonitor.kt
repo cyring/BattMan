@@ -13,9 +13,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.core.text.util.LocalePreferences
+import com.google.common.base.Strings
 import fr.cyring.battman.C
 import fr.cyring.battman.Controller
+import fr.cyring.battman.M
 import fr.cyring.battman.Preferences
 import fr.cyring.battman.R
 import fr.cyring.battman.battery.BatteryEventReceiver.Companion.cancelNotification
@@ -233,11 +236,13 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
         else -> R.string.powered
     }))
 
-    fun buildBatteryPresent(ctx: Context, intent: Intent) = AnnotatedString(ctx.getString(if (intent.getBooleanExtra(BatteryManager.EXTRA_PRESENT, false) == true) {
-        R.string.yes
-    } else {
-        R.string.no
-    }))
+    fun buildBatteryPresent(ctx: Context, intent: Intent) = AnnotatedString(ctx.getString(
+        if (intent.getBooleanExtra(BatteryManager.EXTRA_PRESENT, false) == true) {
+            R.string.yes
+        } else {
+            R.string.no
+        }
+    ))
 
     fun buildTechnology(intent: Intent): AnnotatedString {
         val extraTech = intent.getStringExtra(
@@ -277,22 +282,82 @@ class BatteryMonitor(context: Context, private val controller: Controller) {
         }
     }
 
-    fun buildThermal(ctx: Context) = AnnotatedString(ctx.getString(if (powerManager != null)
-        if (Build.VERSION.SDK_INT >= 29) {
-            when (powerManager.currentThermalStatus) {
-                PowerManager.THERMAL_STATUS_NONE -> R.string.none
-                PowerManager.THERMAL_STATUS_LIGHT -> R.string.light
-                PowerManager.THERMAL_STATUS_MODERATE -> R.string.moderate
-                PowerManager.THERMAL_STATUS_SEVERE -> R.string.severe
-                PowerManager.THERMAL_STATUS_CRITICAL -> R.string.critical
-                PowerManager.THERMAL_STATUS_EMERGENCY -> R.string.emergency
-                PowerManager.THERMAL_STATUS_SHUTDOWN -> R.string.shutdown
-                else -> R.string.undefined
+    fun buildThermalHeadroom(ctx: Context, width: Int): AnnotatedString {
+        fun appendRulerString(label: String, leading: Int, trailing: Int) = buildAnnotatedString {
+            appendInlineIcon(IG.THERMAL_COLD, "[")
+            withStyle(M.labelOff) { append(Strings.repeat(".", leading)) }
+            append(label)
+            withStyle(M.labelOff) { append(Strings.repeat(".", trailing)) }
+            appendInlineIcon(IG.THERMAL_HOT, "]")
+        }
+
+        fun formatHeadroomRuler(headroom: Float, width: Int): AnnotatedString {
+            val pct = (100.0 * headroom).toInt()
+            val label: String
+            val spacing: Int
+            val leading: Int
+            val trailing: Int
+
+            if (pct > 999) {
+                label = "∞"
+                spacing = width - label.length
+                leading = spacing shr 1
+                trailing = spacing - leading
+            } else {
+                label = "$pct%"
+                spacing = width - label.length
+                if (headroom <= 1.0f) {
+                    leading = (headroom * spacing).toInt()
+                    trailing = spacing - leading
+                } else {
+                    leading = spacing
+                    trailing = 0
+                }
+            }
+            return appendRulerString(label, leading, trailing)
+        }
+
+        fun formatHeadroomRuler(label: String, width: Int): AnnotatedString {
+            val spacing: Int = width - label.length
+            val leading: Int = spacing shr 1
+            val trailing: Int = spacing - leading
+
+            return appendRulerString(label, leading, trailing)
+        }
+
+        return if (powerManager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+            try {
+                val headroom = powerManager.getThermalHeadroom(30)
+                if (headroom > 0.0f && headroom < Float.POSITIVE_INFINITY) {
+                    formatHeadroomRuler(headroom, width)
+                } else {
+                    formatHeadroomRuler("#", width)
+                }
+            } catch (_: Throwable) {
+                formatHeadroomRuler("?", width)
+            }
+        else
+            AnnotatedString(ctx.getString(R.string.unsupported))
+    }
+
+    fun buildThermal(ctx: Context) = AnnotatedString(ctx.getString(
+        if (powerManager != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                when (powerManager.currentThermalStatus) {
+                    PowerManager.THERMAL_STATUS_NONE -> R.string.none
+                    PowerManager.THERMAL_STATUS_LIGHT -> R.string.light
+                    PowerManager.THERMAL_STATUS_MODERATE -> R.string.moderate
+                    PowerManager.THERMAL_STATUS_SEVERE -> R.string.severe
+                    PowerManager.THERMAL_STATUS_CRITICAL -> R.string.critical
+                    PowerManager.THERMAL_STATUS_EMERGENCY -> R.string.emergency
+                    PowerManager.THERMAL_STATUS_SHUTDOWN -> R.string.shutdown
+                    else -> R.string.undefined
+                }
+            } else {
+                R.string.unsupported
             }
         } else {
-            R.string.unsupported
-        } else {
-            R.string.unsupported
+                R.string.unsupported
         }
     ))
 

@@ -21,6 +21,7 @@
     <string name="battery_saver">Energiesparmodus</string>
     <string name="time_remaining">Ladedauer</string>
     <string name="fully_charged">Aufgeladen</string>
+    <string name="thermal_headroom">Wärmereserve</string>
     <string name="thermal_status">Thermiestatus</string>
     <string name="battery_present">Akku vorhanden</string>
     <string name="battery_low">Akku schwach</string>

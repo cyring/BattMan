@@ -54,6 +54,7 @@ enum class RefreshCase(
 
 class Controller(application: Application) : AndroidViewModel(application) {
     private val appContext: Context = application.applicationContext
+    var fontConfig: CentralFont? = null
 
     private val powerManager: PowerManager? = try {
         application.getSystemService(Context.POWER_SERVICE) as? PowerManager
@@ -142,13 +143,14 @@ class Controller(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun buildReportData(context: Context = appContext) {
+    private fun buildReportData(context: Context = appContext, fontConfig: CentralFont?) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val intent: Intent? = context.registerReceiver(null, filter)
 
         report = Diagnostics.buildReport(
             context,
             intent,
+            fontConfig = fontConfig,
             powerManager,
             timeTracker,
             batteryMonitor,
@@ -169,13 +171,14 @@ class Controller(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    private fun updateReportData(context: Context = appContext) {
+    private fun updateReportData(context: Context = appContext, fontConfig: CentralFont?) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         val intent: Intent? = context.registerReceiver(null, filter)
         if (intent != null) {
             Diagnostics.updateReport(
                 context,
                 intent,
+                fontConfig = fontConfig,
                 powerManager,
                 timeTracker,
                 batteryMonitor,
@@ -202,9 +205,9 @@ class Controller(application: Application) : AndroidViewModel(application) {
             report = emptyList()
         }
         if (isDeepRowInitialized() == false || report.isEmpty() == true) {
-            buildReportData(context)
+            buildReportData(context, fontConfig = this.fontConfig)
         } else {
-            updateReportData(context)
+            updateReportData(context, fontConfig = this.fontConfig)
         }
     }
 

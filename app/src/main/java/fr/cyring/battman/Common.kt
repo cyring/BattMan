@@ -75,7 +75,8 @@ object C {
     const val REMAIN: Int = PLUG + 1
     const val FULL: Int = REMAIN + 1
     const val BAT_SAV: Int = FULL + 1
-    const val THERMAL: Int = BAT_SAV + 1
+    const val HEADROOM: Int = BAT_SAV + 1
+    const val THERMAL: Int = HEADROOM + 1
     const val PRESENT: Int = THERMAL + 1
     const val BAT_LOW: Int = PRESENT + 1
     const val PREDICT: Int = BAT_LOW + 1

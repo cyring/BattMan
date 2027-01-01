@@ -67,6 +67,7 @@ object Diagnostics {
     fun updateReport(
         context: Context,
         intent: Intent,
+        fontConfig: CentralFont?,
         powerManager: PowerManager?,
         timeTracker: TimeTracker,
         batteryMonitor: BatteryMonitor,
@@ -150,6 +151,7 @@ object Diagnostics {
         deepRow[C.REMAIN].value = timeRemaining
         deepRow[C.FULL].value = fullyChargedAt
         deepRow[C.BAT_SAV].value = batteryMonitor.buildBatterySaver(context)
+        deepRow[C.HEADROOM].value = batteryMonitor.buildThermalHeadroom(context, fontConfig?.columnWidth?.get(REPORT_RIGHT) ?: 12)
         deepRow[C.THERMAL].value = batteryMonitor.buildThermal(context)
         deepRow[C.PRESENT].value = batteryMonitor.buildBatteryPresent(context, intent)
         deepRow[C.BAT_LOW].value = batteryMonitor.buildLowBattery(context, intent)
@@ -214,6 +216,7 @@ object Diagnostics {
     fun buildReport(
         context: Context,
         intent: Intent?,
+        fontConfig: CentralFont?,
         powerManager: PowerManager?,
         timeTracker: TimeTracker,
         batteryMonitor: BatteryMonitor,
@@ -314,6 +317,7 @@ object Diagnostics {
             /* REMAIN   */  row(R.string.time_remaining, timeRemaining),
             /* FULL     */  row(R.string.fully_charged, fullyChargedAt),
             /* BAT_SAV  */  row(R.string.battery_saver, batteryMonitor.buildBatterySaver(context)),
+            /* HEADROOM */  row(R.string.thermal_headroom, batteryMonitor.buildThermalHeadroom(context, fontConfig?.columnWidth?.get(REPORT_RIGHT) ?: 12)),
             /* THERMAL  */  row(R.string.thermal_status, batteryMonitor.buildThermal(context)),
             /* PRESENT  */  row(R.string.battery_present, batteryMonitor.buildBatteryPresent(context, intent)),
             /* BAT_LOW  */  row(R.string.battery_low, batteryMonitor.buildLowBattery(context, intent)),
@@ -401,6 +405,7 @@ object Diagnostics {
 
             ReportRow(IG.BATTERY, AnnotatedString(""), "", R.string._battery_),
 
+            deepRow[C.HEADROOM],
             deepRow[C.THERMAL],
             deepRow[C.PRESENT],
             deepRow[C.BAT_LOW],

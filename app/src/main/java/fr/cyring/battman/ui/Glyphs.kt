@@ -97,6 +97,8 @@ object IG {
     const val BATTERY_SAVER = "_BATTERY_SAVER_"
     const val TOUCH_FINGER = "_TOUCH_FINGER_"
     const val DO_NOT_TOUCH = "_DO_NOT_TOUCH_"
+    const val THERMAL_COLD = "_THERMAL_COLD_"
+    const val THERMAL_HOT = "_THERMAL_HOT_"
 }
 
 fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
@@ -167,6 +169,8 @@ fun glyphVectorFor(glyphId: String): ImageVector = when (glyphId) {
     IG.BATTERY_SAVER -> Icons.Default.BatterySaver
     IG.TOUCH_FINGER -> Icons.Default.Smartphone
     IG.DO_NOT_TOUCH -> Icons.Default.DoNotTouch
+    IG.THERMAL_COLD -> Icons.Default.AcUnit
+    IG.THERMAL_HOT -> Icons.Default.DeviceThermostat
     else -> Icons.Default.Info
 }
 
@@ -216,7 +220,9 @@ val defaultInlineGlyphIds = listOf(
     IG.BATTERY_LOW,
     IG.BATTERY_SAVER,
     IG.TOUCH_FINGER,
-    IG.DO_NOT_TOUCH
+    IG.DO_NOT_TOUCH,
+    IG.THERMAL_COLD,
+    IG.THERMAL_HOT
 )
 
 data class InlineLabel(
